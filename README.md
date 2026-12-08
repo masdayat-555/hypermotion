@@ -106,10 +106,10 @@ hypermotion/
 
 ## 5. Pipeline lengkap — langkah demi langkah (latihan)
 
-Semua perintah dari dalam `hyperframes/`, dengan env wajib:
+Semua perintah dari dalam folder repo ini, dengan env wajib:
 `TMPDIR=/home/hatch/tmp-hf HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1`
 (`/tmp` adalah tmpfs 512 MB — render gagal disk-full tanpa TMPDIR ini.)
-CLI: `node ~/workspace/custom-skills/hyperframes/hyperframes/scripts/plugin-cli.mjs`
+CLI: `npx hyperframes`
 (v0.10.20, Node v24.22.1, FFmpeg 8.1.2).
 
 | # | Langkah | Tool / perintah | Input → Output | Hasil |
@@ -179,9 +179,9 @@ CLI: `node ~/workspace/custom-skills/hyperframes/hyperframes/scripts/plugin-cli.
 ## 8. Cara menjalankan salinan ini
 
 ```bash
-cd ~/workspace/projects/hypermotion/hyperframes
+cd hypermotion
 export TMPDIR=/home/hatch/tmp-hf HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
-CLI="node ~/workspace/custom-skills/hyperframes/hyperframes/scripts/plugin-cli.mjs"
+CLI="npx hyperframes"
 
 $CLI check --json            # gate: harus ok=true, 0 error
 $CLI snapshot --at 0.5,2.5,4.5   # lihat frame PNG di .hyperframes/artifacts/snapshots/
@@ -197,6 +197,18 @@ ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_fr
 tambahkan host di `index.html`, lalu ulangi langkah 4–7 di atas. Referensi
 ShotDef/kamera/caption: proyek sumber (`references/membangun-film.md`)
 dan `gaya-visual.md`.
+
+## 9. Lisensi
+
+**Kode HyperMotion** (mesin HyperFrames, preset forms/ekspresi/tekstur, film,
+komposisi, dokumentasi) dilisensikan di bawah **MIT License** (lihat `LICENSE`).
+
+**Lisensi komponen yang dipakai:**
+- **Three.js** — MIT License.
+- **Font Plus Jakarta Sans** — SIL Open Font License 1.1
+  (teks lisensi di `assets/fonts/`).
+- **Narrow Animation Face Pack** — "made for the owner by a friend
+  (used with permission)" (kredit di `assets/faces-pack/pack.json`).
 
 ## 10. Fase 2 — efek non-padat & arah cahaya (8 Des 2026)
 
@@ -245,7 +257,7 @@ bayangan (murah) + look (sky/env/fog). Override per shot lewat `shot.light`
 
 ### 10.3 Wajah modular (paket `faces/`) — kini terhubung
 
-- Paket disalin ke `hyperframes/assets/faces-pack/` (182 file, 1,1 MB:
+- Paket disalin ke `assets/faces-pack/` (182 file, 1,1 MB:
   `catalog.json` + `pack.json` + PNG).
 - Cara kerja: tiap bagian adalah **sprite seukuran wajah** (420×420; mata di
   region atas, mulut di region bawah, decal di tengah — dicek bbox
@@ -472,7 +484,7 @@ Bedakan CAIR vs KENTAL: cair cepat + transparan + riak; kental lambat
 
 ### 12.2 Preset — struktur & cara pakai
 
-Preset di `hyperframes/forms/presets.js` (`FORM_PRESETS` — satu objek
+Preset di `forms/presets.js` (`FORM_PRESETS` — satu objek
 flat per bentuk, nilai default sudah bagus), builder per bentuk di
 `forms/liquid.js`, `forms/viscous.js`, `forms/jelly.js`, `forms/gemoy.js`,
 pabrik di `forms/index.js` (`buildForm(name, overrides, opts)`).
@@ -592,9 +604,9 @@ Yang baru: **17 preset gradasi/campuran** + **transisi halus (tidak kaku)**
 
 ### 13.1 17 preset ekspresi baru
 
-File: `hyperframes/expressions/presets.js` (`EXPR_PRESETS`), mesin
-transisi di `hyperframes/expressions/transitions.js` (`smoothExpr` +
-`MICRO`), re-export di `hyperframes/expressions/index.js`.
+File: `expressions/presets.js` (`EXPR_PRESETS`), mesin
+transisi di `expressions/transitions.js` (`smoothExpr` +
+`MICRO`), re-export di `expressions/index.js`.
 
 | Preset | Keluarga / level | Bagian (mata / mulut / decal) | Pose (hp/hy/lean) |
 |---|---|---|---|
@@ -731,11 +743,11 @@ titik putih. Perhatikan ini kalau memakai wajah dasar langsung.
 **KOREKSI PENTING (Dayat): tekstur SUDAH ADA — jangan bikin dari nol.**
 Sistem tekstur lengkap sudah ada di HyperMotion asli
 (`template/src/engine/mats.ts`) dan SUDAH di-port ke
-`hyperframes/engine/hypermotion.js` (Fase 1). Yang BARU di sini hanyalah
+`engine/hypermotion.js` (Fase 1). Yang BARU di sini hanyalah
 PRESET-nya: memetakan nama-nama tekstur (halus, kasar, licin, licin
 mengkilap, matte/doff, glossy, berpori, berbutir, berserat, berbulu,
 basah, dll.) ke material + parameter yang sudah ada. Bukan sistem
-tekstur baru, bukan duplikat. Peta lengkap: `hyperframes/ASSET_MAP.md`
+tekstur baru, bukan duplikat. Peta lengkap: `ASSET_MAP.md`
 §2.3 + §2.9.
 
 ### 14.1 Riset taksonomi — tekstur itu apa saja (PBR)
@@ -779,8 +791,8 @@ bata), rumput (= berbulu tint putih/hijau).
 
 ### 14.3 17 preset tekstur baru
 
-File: `hyperframes/textures/presets.js` (`TEXTURE_PRESETS`), re-export di
-`hyperframes/textures/index.js`. Demo: `demo-v6.mp4`.
+File: `textures/presets.js` (`TEXTURE_PRESETS`), re-export di
+`textures/index.js`. Demo: `demo-v6.mp4`.
 
 | Preset | Jenis | Material engine | Parameter kunci |
 |---|---|---|---|
@@ -846,14 +858,3 @@ dari `params.color`.
   — sengaja, supaya daftar preset tetap ringkas; naikkan jadi preset
   kalau dipakai berulang kali.
 
-## 9. Lisensi
-
-**Kode HyperMotion** (mesin HyperFrames, preset forms/ekspresi/tekstur, film,
-komposisi, dokumentasi) dilisensikan di bawah **MIT License** (lihat `LICENSE`).
-
-**Lisensi komponen yang dipakai:**
-- **Three.js** — MIT License.
-- **Font Plus Jakarta Sans** — SIL Open Font License 1.1
-  (teks lisensi di `assets/fonts/`).
-- **Narrow Animation Face Pack** — "made for the owner by a friend
-  (used with permission)" (kredit di `assets/faces-pack/pack.json`).
