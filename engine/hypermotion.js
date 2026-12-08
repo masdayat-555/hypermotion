@@ -1,5 +1,5 @@
-// HyperMotion — port imperatif ke HyperFrames (tanpa React / R3F / Remotion).
-// Port imperatif dari engine proyek sumber (commit 4db47f7).
+// HyperMotion — engine animasi 3D imperatif (tanpa React / R3F / Remotion).
+// Fondasi: engine proyek sumber (template/src/engine/*.ts(x)).
 // Semua animasi tetap fungsi murni dari waktu t (deterministik, seeded) —
 // itu yang membuat engine ini cocok dengan model seek HyperFrames: render(t).
 // Yang DIGANTI: JSX/R3F -> Three.js imperatif; ThreeCanvas/Stage -> renderer

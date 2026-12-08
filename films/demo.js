@@ -1,5 +1,5 @@
-// Film demo HyperMotion (6 detik, tanpa VO) — port dari
-// Di-port dari film demo proyek sumber (template/src/films/demo/film.tsx).
+// Film demo HyperMotion (6 detik, tanpa VO) — dari film demo proyek sumber
+// (template/src/films/demo/film.tsx)
 // Tiga shot bahasa visual HyperMotion: close-up + punch-in, kerumunan bersorak,
 // meriam menembak dengan kilatan, asap, dan puing.
 // Fase 2: efek non-padat (asap lembut, berkas cahaya, debu, kilau) + arah

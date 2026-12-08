@@ -345,12 +345,11 @@ komposisi Preview & Final), `src/index.ts` (4 baris).
 | `assets/vendor/` | `three.module.min.js` (0.186.1), `three.core.js`, `RoundedBoxGeometry.js`, `gsap.min.js` | Vendor — jangan diubah. Three.js 0.186.1. |
 | `assets/faces-pack/catalog.json` | Katalog faces-pack (90 mata, 84 mulut, 7 decal, 5 mood bicara) | Catatan: katalog bilang 84 mulut, disk ada 83 (lihat §2.2). |
 | `assets/faces-pack/pack.json` | 47 ekspresi bernama + 3 talk + kredit | Kredit: Narrow Animation Face Pack (used with permission). |
+| `.` | State CLI (19 file): `video-state.json`, `cache/check.json`, `render-outputs.json`, `artifacts/checks/` (laporan lint), `artifacts/snapshots/`, `preview/` | File kerja CLI — JANGAN diedit manual; boleh dihapus (dibuat ulang CLI). |
+| `out/work-*/` + `.hf-transaction-*/` | Folder kerja sementara render (compiled HTML, owner.json) | Sisa render — boleh dihapus setelah render selesai. |
 | `ASSET_MAP.md` | File ini (peta + inventaris) | Sumber kebenaran tunggal inventaris. |
 | `README.md` (§1–§14) | Dokumentasi proyek (Fase 1–4) | §12 forms, §13 ekspresi, §14 tekstur. |
-
-> Catatan: state CLI `.hyperframes/` dan folder kerja sementara render
-> (`out/work-*/`, `.hf-transaction-*/`) TIDAK termasuk di repo ini —
-> itu state lokal yang dibuat ulang CLI saat render, bukan aset proyek.
+| `ruang-otak-note-fase4.md` | Draf catatan Ruang Otak Fase 4 (tidak termasuk di repo ini) | Untuk diimpor ke Ruang Otak (Space). |
 
 **Yang belum jelas (jangan ditebak, jangan dihapus):**
 - (Tidak ada saat ini — semua aset di atas sudah teridentifikasi
