@@ -1,0 +1,251 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "RobCaption";
+      src: url("assets/fonts/jakarta-800.ttf") format("truetype");
+      font-weight: 800;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #000;
+    }
+    #textures-gl {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    /* Judul shot (gaya HyperMotion): kuning, stroke gelap, pop 0,12 dtk.
+       Ditaruh di ATAS supaya tidak menutupi bola di tengah frame. */
+    .caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 150px;
+      text-align: center;
+      font-family: "RobCaption", sans-serif;
+      font-weight: 800;
+      font-size: 92px;
+      color: #ffd21f;
+      -webkit-text-stroke: 14px #1b1206;
+      paint-order: stroke fill;
+      text-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 0 24px rgba(0, 0, 0, 0.25);
+      letter-spacing: -1px;
+      transform-origin: 50% 50%;
+      opacity: 0;
+    }
+    /* Sub: penjelasan shot (putih, lebih kecil, di bawah judul). */
+    .sub {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 290px;
+      text-align: center;
+      font-family: "RobCaption", sans-serif;
+      font-weight: 800;
+      font-size: 44px;
+      color: #ffffff;
+      -webkit-text-stroke: 8px #1b1206;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+      letter-spacing: 0;
+      transform-origin: 50% 50%;
+      opacity: 0;
+    }
+    /* Label per bola (nama tekstur): putih, di bawah tiap bola.
+       Kolom kiri x=22%, kanan x=78% (pusat bola); baris atas top 50%,
+       bawah top 78% (tepat di bawah bola). */
+    .ball-label {
+      position: absolute;
+      width: 40%;
+      text-align: center;
+      font-family: "RobCaption", sans-serif;
+      font-weight: 800;
+      font-size: 40px;
+      color: #ffffff;
+      -webkit-text-stroke: 7px #1b1206;
+      paint-order: stroke fill;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+      transform-origin: 50% 50%;
+      opacity: 0;
+    }
+    .ball-label.col-0 { left: 2%; }
+    .ball-label.col-1 { left: 58%; }
+    .ball-label.row-0 { top: 50%; }
+    .ball-label.row-1 { top: 78%; }
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.22) 100%);
+      pointer-events: none;
+    }
+    #textures-fade {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: 1;
+    }
+  </style>
+
+  <div id="root" data-composition-id="textures" data-width="1080" data-height="1920">
+    <canvas id="textures-gl" data-layout-ignore></canvas>
+
+    <!-- Judul + sub per shot (jendela tampil dari films/textures.js CAPTION_CLIPS). -->
+    <div id="textures-cap-0" class="clip caption" data-start="0.1" data-duration="2.8">FINISH</div>
+    <div id="textures-cap-1" class="clip sub" data-start="0.35" data-duration="2.55">kilap &amp; kekasaran — makin ke kanan makin mengkilap</div>
+    <div id="textures-cap-2" class="clip caption" data-start="3.1" data-duration="2.8">POLA</div>
+    <div id="textures-cap-3" class="clip sub" data-start="3.35" data-duration="2.55">tekstur permukaan — pola yang terlihat</div>
+    <div id="textures-cap-4" class="clip caption" data-start="6.1" data-duration="2.8">KHUSUS</div>
+    <div id="textures-cap-5" class="clip sub" data-start="6.35" data-duration="2.55">air • cahaya • pori • ubin</div>
+
+    <!-- Label per bola (jendela tampil dari films/textures.js BALL_LABELS).
+         Shot 1: matte/halus/glossy/licin mengkilap; Shot 2: kasar/berbutir/
+         berserat/berbulu; Shot 3: basah/bercahaya/berpori/ubin. -->
+    <div id="textures-ball-0" class="clip ball-label col-0 row-0" data-start="0.2" data-duration="2.7">matte</div>
+    <div id="textures-ball-1" class="clip ball-label col-1 row-0" data-start="0.2" data-duration="2.7">halus</div>
+    <div id="textures-ball-2" class="clip ball-label col-0 row-1" data-start="0.2" data-duration="2.7">glossy</div>
+    <div id="textures-ball-3" class="clip ball-label col-1 row-1" data-start="0.2" data-duration="2.7">licin mengkilap</div>
+    <div id="textures-ball-4" class="clip ball-label col-0 row-0" data-start="3.2" data-duration="2.7">kasar</div>
+    <div id="textures-ball-5" class="clip ball-label col-1 row-0" data-start="3.2" data-duration="2.7">berbutir</div>
+    <div id="textures-ball-6" class="clip ball-label col-0 row-1" data-start="3.2" data-duration="2.7">berserat</div>
+    <div id="textures-ball-7" class="clip ball-label col-1 row-1" data-start="3.2" data-duration="2.7">berbulu</div>
+    <div id="textures-ball-8" class="clip ball-label col-0 row-0" data-start="6.2" data-duration="2.7">basah</div>
+    <div id="textures-ball-9" class="clip ball-label col-1 row-0" data-start="6.2" data-duration="2.7">bercahaya</div>
+    <div id="textures-ball-10" class="clip ball-label col-0 row-1" data-start="6.2" data-duration="2.7">berpori</div>
+    <div id="textures-ball-11" class="clip ball-label col-1 row-1" data-start="6.2" data-duration="2.7">ubin</div>
+
+    <div class="vignette" data-layout-ignore></div>
+    <div id="textures-fade" class="clip" data-start="0" data-duration="9"></div>
+  </div>
+
+  <script>
+    // Timeline GSAP: pop judul + sub + label bola + fade hitam awal/akhir.
+    const tl = gsap.timeline({ paused: true });
+    const caps = [["#textures-cap-0", 0.1], ["#textures-cap-1", 0.35], ["#textures-cap-2", 3.1], ["#textures-cap-3", 3.35], ["#textures-cap-4", 6.1], ["#textures-cap-5", 6.35]];
+    for (const [id, at] of caps) {
+      tl.fromTo(id, { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.12, ease: "back.out(2)" }, at);
+    }
+    const balls = [["#textures-ball-0", 0.2], ["#textures-ball-1", 0.2], ["#textures-ball-2", 0.2], ["#textures-ball-3", 0.2], ["#textures-ball-4", 3.2], ["#textures-ball-5", 3.2], ["#textures-ball-6", 3.2], ["#textures-ball-7", 3.2], ["#textures-ball-8", 6.2], ["#textures-ball-9", 6.2], ["#textures-ball-10", 6.2], ["#textures-ball-11", 6.2]];
+    for (const [id, at] of balls) {
+      tl.fromTo(id, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.1, ease: "back.out(2)" }, at);
+    }
+    tl.fromTo("#textures-fade", { opacity: 1 }, { opacity: 0, duration: 0.15, ease: "none" }, 0);
+    tl.to("#textures-fade", { opacity: 1, duration: 0.6, ease: "none" }, 8.4);
+    window.__timelines["textures"] = tl;
+  </script>
+
+  <script type="module">
+    import * as THREE from "./assets/vendor/three.module.min.js";
+    import {
+      shotAt, cameraFor, applyShotToCamera, createSun, applyLook,
+      createRimLight, applyRimLight,
+      buildSkyDome, skyEnvironment, LOOKS,
+    } from "./engine/hypermotion.js";
+    import { SHOTS, END, buildWorld } from "./films/textures.js";
+
+    const canvas = document.getElementById("textures-gl");
+    window.__hf = window.__hf || {};
+    window.__hf.buildReady = window.__hf.buildReady || {};
+    // Basis waktu hf-seek TIDAK konsisten antar perintah CLI:
+    // - `snapshot --at` dan `render` (root) memakai waktu GLOBAL root.
+    // - `render -c <komposisi>` memakai waktu LOKAL komposisi (0..END).
+    // Deteksi dari seek pertama yang sampai setelah build: render lokal
+    // mulai dari t=0 (atau --start kecil); snapshot global mulai dari
+    // t>=START (slot komposisi di root). Sekali diputuskan, mode sticky.
+    // BATAS: jangan render segmen yang mulai di lokal >= START (mis.
+    // `-c textures --start 21`) — akan salah terdeteksi sebagai global.
+    // Render penuh (mulai 0) dan snapshot (t>=START) selalu benar.
+    // Offset = data-start div mount di index.html (textures mulai di 20).
+    // HARUS diubah bila urutan showreel di index.html berubah. Lookup
+    // mount via closest() TIDAK bisa: CLI me-render tiap komposisi
+    // terisolasi.
+    const START = 20;
+    let timeMode = null; // "local" | "global" — diputuskan dari seek pertama
+
+    let renderer, scene, camera, sunObj, rimObj;
+    let shotStates = [];
+    let skyDomes = {};
+    let envs = {};
+    let currentLook = null;
+    let currentShot = null;
+    let built = false;
+
+    function applyLookFor(lookId, shot) {
+      const L = LOOKS[lookId];
+      for (const id of Object.keys(skyDomes)) skyDomes[id].visible = id === lookId;
+      applyLook(scene, renderer, sunObj, L, envs[lookId], 1, shot?.light ?? null);
+      applyRimLight(rimObj, shot?.rim ?? null);
+      currentLook = lookId;
+      currentShot = shot;
+    }
+
+    function renderAt(t) {
+      if (!built) return;
+      if (timeMode === null) timeMode = (t >= START) ? "global" : "local";
+      const T = (timeMode === "global") ? t - START : t; // waktu lokal (0 = awal textures)
+      const { s, tl, dur } = shotAt(SHOTS, T, END);
+      const lookId = s.look ?? "day";
+      if (lookId !== currentLook || s !== currentShot) applyLookFor(lookId, s);
+      applyShotToCamera(camera, cameraFor(s, tl, dur, T));
+      for (const ss of shotStates) {
+        const active = ss.def === s;
+        ss.state.group.visible = active;
+        if (active) ss.state.update(tl, T);
+      }
+      renderer.render(scene, camera);
+    }
+
+    async function build() {
+      // Tekstur memakai material engine yang sudah ada (tidak perlu faces-pack).
+      try { await document.fonts.load('800 92px RobCaption'); } catch (e) { /* lanjut tanpa font */ }
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(1);
+      renderer.setSize(1080, 1920, false);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.15, 4000);
+      camera.layers.enable(3); // FX_LAYER
+      const shadowBox = { min: [-60, -2, -60], max: [60, 30, 60], mapWidth: 2048, sun: LOOKS.day.sun };
+      sunObj = createSun(shadowBox);
+      scene.add(sunObj.aim, sunObj.light);
+      rimObj = createRimLight();
+      scene.add(rimObj.aim, rimObj.light);
+      for (const id of ["day", "golden"]) {
+        const L = LOOKS[id];
+        const dome = buildSkyDome(L.sun, L.sky);
+        dome.visible = false;
+        scene.add(dome);
+        skyDomes[id] = dome;
+        envs[id] = skyEnvironment(renderer, L.sun, L.sky, L.env);
+      }
+      scene.add(buildWorld());
+      shotStates = SHOTS.map((s) => ({ def: s, state: s.build() }));
+      for (const ss of shotStates) scene.add(ss.state.group);
+      const first = shotAt(SHOTS, 0, END);
+      applyShotToCamera(camera, cameraFor(first.s, first.tl, first.dur, 0));
+      applyLookFor(first.s.look ?? "day", first.s);
+      await renderer.compileAsync(scene, camera);
+      renderAt(START); // frame pertama = awal komposisi (lokal 0)
+      try {
+        const gl = renderer.getContext();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      } catch (e) { /* abaikan */ }
+      built = true;
+    }
+
+    window.__hf.buildReady["hypermotion-textures"] = build().catch((err) => {
+      window.__hypermotionError = String((err && err.stack) || err);
+      console.error("[hypermotion-textures] build gagal:", err);
+      throw err;
+    });
+
+    window.addEventListener("hf-seek", (e) => {
+      renderAt(e.detail.time);
+    });
+  </script>
+</template>

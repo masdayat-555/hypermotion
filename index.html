@@ -1,0 +1,73 @@
+<html>
+  <head>
+    <script src="assets/vendor/gsap.min.js"></script>
+  </head>
+  <body>
+    <!-- Showreel: demo (0-6) + forms (6-14) + expressions (14-20) + textures (20-29).
+         Satu root saja (lint menolak beberapa root). Tiap komposisi tetap
+         bisa di-render sendiri: render -c compositions/forms.html,
+         render -c compositions/expressions.html,
+         render -c compositions/textures.html. -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="29"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div
+        id="demo"
+        data-composition-id="demo"
+        data-composition-src="compositions/demo.html"
+        data-start="0"
+        data-duration="6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+      <div
+        id="forms"
+        data-composition-id="forms"
+        data-composition-src="compositions/forms.html"
+        data-start="6"
+        data-duration="8"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 2"
+      ></div>
+      <div
+        id="expressions"
+        data-composition-id="expressions"
+        data-composition-src="compositions/expressions.html"
+        data-start="14"
+        data-duration="6"
+        data-track-index="3"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 3"
+      ></div>
+      <div
+        id="textures"
+        data-composition-id="textures"
+        data-composition-src="compositions/textures.html"
+        data-start="20"
+        data-duration="9"
+        data-track-index="4"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 4"
+      ></div>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
