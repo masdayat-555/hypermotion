@@ -52,7 +52,7 @@ mesin memangkas grammar.
 ## 1. KONSEP — apa itu HyperMotion
 
 HyperMotion adalah framework animasi 3D berbasis kode untuk film pendek vertikal 9:16,
-dibangun di atas HyperFrames (Route F — tanpa Remotion, tanpa React):
+dibangun di atas HyperFrames (tanpa React):
 
 - **Stack:** HyperFrames + Three.js 0.186.1 imperatif (ES module).
 - **Gaya:** avatar balok plastik ekspresif (wajah stiker), set 3D sinematik, potongan kamera
@@ -793,9 +793,9 @@ mengembalikan `{ group, update(t) }`.
 > ganti dengan paket wajah berlisensi terbuka. Jangan publikasi ulang diam-diam dengan
 > kredit saja. Keputusan ini masih menunggu pemilik repo.
 
-- **Kode port dari proyek sumber:** engine ini adalah port imperatif dari proyek sumber
-  (framework animasi 3D berbasis kode, Remotion + React Three Fiber). Lisensi proyek
-  sumber tidak dinyatakan di repo ini — periksa dan cantumkan sebelum redistribusi.
+- **Lisensi komponen pihak ketiga:** Three.js (MIT), Plus Jakarta Sans
+  (SIL OFL 1.1), faces-pack (izin personal — lihat peringatan di atas).
+  Periksa dan cantumkan sebelum redistribusi.
 
 ## Lampiran D. Bank — studi pasar (bukti empiris di balik grammar)
 

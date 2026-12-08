@@ -10,7 +10,9 @@
 > efek/film/demo) HARUS dicatat di file ini + di `README.md` pada saat
 > yang sama. File ini adalah sumber kebenaran tunggal untuk inventaris.
 > Terakhir diperbarui: 8 Des 2026 (Fase 4: forms + ekspresi + tekstur,
-> + audit menyeluruh aset bawaan — §2.9/§2.10).
+> + audit menyeluruh aset bawaan — §2.9/§2.10; + perbaikan peta Fase 4
+> oleh Dimas: koreksi contoh `smoothExpr`, `shockBig`, level
+> `smileWide`, dan pembersihan bahasa di §2.1–§2.3).
 
 ---
 
@@ -21,9 +23,9 @@
 | Pakai bentuk CAIR / KENTAL / KENYAL / GEMOY | `buildForm(nama)` | `forms/index.js` | `buildForm("liquid")` → `{ group, update(t) }` |
 | Ubah parameter bentuk (warna, kecepatan, kekentalan) | `withPreset` / override | `forms/presets.js` | `buildForm("viscous", { color: 0x8b0000, flowSpeed: 0.15 })` |
 | Skala bentuk (kecil ↔ besar) | `scaledPreset` | `forms/presets.js` | `buildForm("jelly", scaledPreset("jelly", 2))` |
-| Pakai ekspresi (senyum, kaget, marah, …) | `exprPreset(nama)` | `expressions/presets.js` | `exprPreset("confused")` → `{ eyes, mouth, decal, hp, hy, lean }` |
-| Skala intensitas ekspresi (level 1–5) | `exprAtLevel(keluarga, level)` | `expressions/presets.js` | `exprAtLevel("surprise", 3)` → `shockMed` |
-| Transisi ekspresi yang halus (tidak kaku) | `smoothExpr(T, seq, micros)` | `expressions/transitions.js` | `smoothExpr(T, [[0,"confused"],[0.7,"curious"]], [[0.35,"glance",0.3]])` |
+| Pakai ekspresi (senyum, kaget, marah, …) | `resolveExpr(nama)` | `expressions/presets.js` | `resolveExpr("confused")` → `{ face, overrides, hp, hy, lean, arms }` (siap tampil) |
+| Skala intensitas ekspresi (level 1–5) | `exprLevel(keluarga, level)` | `expressions/presets.js` | `exprLevel("surprise", 3)` → ekspresi siap tampil (= `resolveExpr("shockMed")`); `exprAtLevel` sendiri hanya mengembalikan nama |
+| Transisi ekspresi yang halus (tidak kaku) | `smoothExpr(T, seq, opts)` | `expressions/transitions.js` | `smoothExpr(T, [[0,"confused"],[0.7,"curious"]], { micro: [[0.35,"glance",0.3]] })` |
 | Pakai tekstur (halus, kasar, licin, …) | `textureMaterial(nama)` | `textures/presets.js` | `textureMaterial("glossy")` → `THREE.Material` |
 | Ubah parameter tekstur (roughness, kilap, pola) | override params | `textures/presets.js` | `textureMaterial("kasar", null, { rep: [4,4] })` |
 | Pakai wajah dari faces-pack (mata/mulut/decal) | `packFaceMaterial` / `preloadFacePack` | `engine/hypermotion.js` + `assets/faces-pack/` | Lihat §2.2 (daftar + peringatan bagian putih) |
@@ -43,13 +45,16 @@ pabrik di `forms/index.js` (`buildForm`). Demo: `demo-v4.mp4`.
 
 | Preset | Nama | Sifat kunci | Parameter kunci | File builder |
 |---|---|---|---|---|
-| `liquid` | CAIR (air) | transparan, mengalir, riak, tetesan | `color, opacity, roughness, flowSpeed, ripple, poolRadius, streamTop, dropletCount, scale` | `forms/liquid.js` |
-| `viscous` | KENTAL (pasta/sambal) | mengalir pelan, glossy, lengket, menahan bentuk | `color, roughness, flowSpeed, thickness, stretch, dripRate, dripTop, scale` | `forms/viscous.js` |
-| `jelly` | KENYAL (jelly) | elastis, membal, squash-and-stretch | `color, opacity, bounce, wobble, squash, dropHeight, radius, scale` | `forms/jelly.js` |
-| `gemoy` | GEMOY (mochi) | bulat, empuk, matte, squishy | `color, roughness, squish, hop, waddle, size, cheek, scale` | `forms/gemoy.js` |
+| `liquid` | CAIR (air) | transparan, mengalir, riak, tetesan | `color, opacity, roughness, flowSpeed, ripple, poolRadius, poolY, streamTop, streamWidth, dropletCount, dropletSize, splash, scale` | `forms/liquid.js` |
+| `viscous` | KENTAL (pasta/sambal) | mengalir pelan, glossy, lengket, menahan bentuk | `color, opacity, roughness, flowSpeed, thickness, stretch, dripRate, dripTop, poolRadius, poolY, scale` | `forms/viscous.js` |
+| `jelly` | KENYAL (jelly) | elastis, membal, squash-and-stretch | `color, opacity, roughness, bounce, wobble, squash, dropHeight, radius, scale` | `forms/jelly.js` |
+| `gemoy` | GEMOY (mochi) | bulat, empuk, matte, squishy | `color, opacity, roughness, squish, hop, waddle, size, cheek, scale` | `forms/gemoy.js` |
 
 Cara pakai: `buildForm("liquid")` (default) atau
 `buildForm("viscous", { color: 0x8b0000, flowSpeed: 0.15 })` (override).
+Argumen ke-2 `buildForm` = override preset (boleh objek dari
+`withPreset`/`scaledPreset`); argumen ke-3 = opsi builder, saat ini hanya
+`{ pos: [x, y, z] }` (posisi awal, default `[0, 0, 0]`).
 Skala: `buildForm("jelly", scaledPreset("jelly", 2))`. Semua builder
 mengembalikan `{ group, update(t) }` (deterministik, murni fungsi `t`).
 
@@ -76,31 +81,54 @@ polos sebagai wajah akhir.
 (`smoothExpr` + `MICRO`); re-export di `expressions/index.js`.
 Demo: `demo-v5.mp4`.
 
-| Preset | Keluarga / level | Bagian (mata / mulut / decal) |
-|---|---|---|
-| `smileThin` | senyum / 1 | Normal3 (gelap) / happyclosed |
-| `smileSoft` | senyum / 2 | Happy2 (gelap) / Happy2 (gelap) |
-| `smileOpen` | senyum / 3 | Happy2 / HappyOpened2 (gelap) + Blush |
-| `smileWide` | senyum / 5 | Excited / HappyOpened2 + Blush |
-| `surpriseMild` | kaget / 1 | wondering / o |
-| `surpriseMed` | kaget / 2 | wondering / Oooh2 (gelap) |
-| `shockMed` | kaget / 3 | Scared / Oooh2 |
-| `shockBig` | kaget / 4 | devestoahh / Oooh2 + Blush |
-| `sadHold` | sedih / 1 | worried_sad / sadclosed + TearDrop |
-| `annoyed` | marah / 1 | AngrySquint / SadHalf |
-| `rage` | marah / 5 | AngryEyesBEST / yellteeth + Angry |
-| `confused` | — | confused / confusedmouth (kepala miring hy 0,18) |
-| `curious` | — | wonderingraised / o (condong ke depan lean 0,12) |
-| `proud` | — | happyeyebrow / smirk (dagu naik hp −0,12) |
-| `thinking` | — | thinking / neutral |
-| `relieved` | — | relived / HappyHalf |
-| `suspicious` | — | sideeye_browroght / smirk |
+| Preset | Keluarga / level | Bagian (mata / mulut / decal) | Pose (hp / hy / lean · lengan) |
+|---|---|---|---|
+| `smileThin` | senyum / 1 | Normal3 (gelap) / happyclosed | 0 / 0 / 0 · rest |
+| `smileSoft` | senyum / 2 | Happy2 (gelap) / Happy2 (gelap) | 0 / 0 / 0 · rest |
+| `smileOpen` | senyum / 3 | Happy2 / HappyOpened2 (gelap) + Blush | 0,05 / 0 / −0,05 · rest |
+| `smileWide` | senyum / 4 | Excited / HappyOpened2 + Blush | 0,05 / 0 / −0,05 · rest |
+| `surpriseMild` | kaget / 1 | wondering / o | 0,05 / 0 / 0 · rest |
+| `surpriseMed` | kaget / 2 | wondering / Oooh2 (gelap) | 0,05 / 0 / −0,05 · rest |
+| `shockMed` | kaget / 3 | Scared / Oooh2 | −0,08 / 0 / −0,08 · shocked |
+| `shockBig` | kaget / 4 | devestoahh / Oooh2 (tanpa decal) | −0,1 / 0 / −0,1 · shocked |
+| `sadHold` | sedih / 1 | worried_sad / sadclosed + TearDrop | 0,15 / 0 / 0,08 · rest |
+| `annoyed` | marah / 1 | AngrySquint / SadHalf | 0 / 0,1 / 0,05 · rest |
+| `rage` | marah / 5 | AngryEyesBEST / yellteeth + Angry | 0,1 / 0 / 0,15 · shocked |
+| `confused` | — | confused / confusedmouth | 0,05 / 0,18 / 0 · rest |
+| `curious` | — | wonderingraised / o | 0,1 / 0,12 / 0,12 · rest |
+| `proud` | — | happyeyebrow / smirk | −0,12 / 0 / −0,1 · hips |
+| `thinking` | — | thinking / neutral (mulut HITAM, aman) | 0,08 / 0,1 / 0 · think |
+| `relieved` | — | relived / HappyHalf | 0,05 / 0 / −0,08 · rest |
+| `suspicious` | — | sideeye_browroght / smirk | 0,05 / −0,15 / 0 · rest |
 
-**Keluarga level 1–5** (`EXPR_LEVELS`, pakai `exprAtLevel`):
+**Keluarga level 1–5** (`EXPR_LEVELS`, pakai `exprAtLevel`/`exprLevel`):
 - `smile`: [smileThin, smileSoft, smileOpen, smileWide, grin]
 - `surprise`: [surpriseMild, surpriseMed, shockMed, shockBig, scream]
 - `sad`: [sadHold, sad, tear, cry, cry] (tangis mentok di "cry")
 - `angry`: [annoyed, frown, angry, mad, rage]
+
+**Cara pakai — empat fungsi ini BERBEDA, jangan tertukar:**
+- `resolveExpr("confused")` → `{ face, overrides, hp, hy, lean, arms, label }`
+  siap tampil: `rig.setPackExpr(face, overrides)` + pose `hp`/`hy`/`lean`
+  ditambahkan ke pose dasar (pola lengkap yang jalan: `films/expressions.js`
+  `buildExprShot`).
+- `exprLevel("surprise", 3)` = jalan pintas `resolveExpr(exprAtLevel("surprise", 3))`.
+- `exprPreset("confused")` hanya mengembalikan preset MENTAH
+  (`{ label, family, level, eyes, mouth, decal, hp, hy, lean, arms }`) —
+  belum siap tampil, harus lewat `resolveExpr`.
+- `exprAtLevel("surprise", 3)` hanya mengembalikan NAMA preset (`"shockMed"`,
+  string) — bukan objek.
+- Preload: `EXPR_PRESET_FILES` = semua file bagian yang dipakai 17 preset +
+  micro — berikan ke `preloadFacePack(nama, EXPR_PRESET_FILES)` sebagai
+  `extraFiles` supaya tidak ada bagian wajah yang telat muncul.
+
+**Catatan level (quirk kode, bukan salah peta):** anggota keluarga di posisi 5
+(`grin`, `scream`) dan sebagian posisi lain (`sad`, `tear`, `cry`, `frown`,
+`angry`, `mad`) adalah nama DASAR `pack.json` (Fase 3), bukan preset baru —
+dipakai lewat `resolveExpr`/`exprLevel`, BUKAN `exprPreset` (itu hanya kenal
+17 preset baru, selebihnya throw). Yang berlaku untuk `exprAtLevel` adalah
+POSISI di array: `smileWide` dan `shockBig` ada di posisi 4 (bukan 5) —
+field `level: 5` di dalam kedua preset itu tidak cocok dengan posisinya.
 
 **Transisi tidak kaku** (`smoothExpr`): 3 lapis — (1) kedip menutupi
 pergantian (blink mask: paruh pertama transisi mata tertutup,
@@ -111,9 +139,8 @@ Detail: `README.md` §13.3; aturan skill: `motion_short` R12.
 
 ### 2.3 Tekstur (Fase 4) — STATUS: JADI
 
-**Fondasi SUDAH ADA (bukan dibuat baru):** sistem material proyek sumber
-(`template/src/engine/mats.ts`) yang SUDAH di-port ke
-`engine/hypermotion.js`:
+**Sistem material (di `engine/hypermotion.js`, dipakai semua preset di
+bawah):**
 - `plastic(color, rough=0.5)` — plastik halus, metalness 0.
 - `metal(color, rough=0.32)` — metalness 0.85.
 - `glow(color, intensity=2)` — emissive.
@@ -149,8 +176,12 @@ Demo: `demo-v6.mp4` (bola yang sama, tekstur berbeda — 3 shot × 4 bola).
 
 Cara pakai: `textureMaterial("glossy")` (default, warna demo `#d9a06a`)
 atau `textureMaterial("kasar", null, { rep: [4,4] })` (override kerapatan
-pola). Untuk pola, warna dasar diabaikan (map yang bicara) kecuali `tint`.
-Untuk `basah`, panggil `setWaterTime(T)` di `update` supaya riak bergerak.
+pola). `withTexturePreset("kasar", { rep: [4,4] })` = preset + override
+sebagai objek (seperti `withPreset` di forms). Untuk pola, warna dasar
+diabaikan (map yang bicara) kecuali `tint`; untuk `basah`, warna dasar juga
+diabaikan — warna air dari `params.color` (default `#2a86c8`), ubah lewat
+override `{ color: "#..." }`. Untuk `basah`, panggil `setWaterTime(T)` di
+`update` supaya riak bergerak.
 Riset taksonomi (PBR): dua sumbu — (1) FINISH = roughness (0 = cermin/
 glossy, 1 = matte; glossiness = kebalikan roughness) + metalness (0 =
 non-logam, 1 = logam); (2) POLA = map (warna + pola + detail halus).
@@ -158,9 +189,10 @@ Detail: `README.md` §14.
 
 **Varian (bukan preset terpisah — pakai preset yang ada + override):**
 - `kering` (dry) = `matte` atau `plester` (roughness 0,9–0,95, tanpa kilap).
-- `lengket` (sticky) = `glossy` dengan tint hangat + roughness 0,15
-  (kilap basah-lengket; bentuk KENTAL di §2.1 juga "lengket" — itu bentuk,
-  bukan tekstur).
+- `lengket` (sticky) = `glossy` dengan warna hangat + roughness 0,15
+  (kilap basah-lengket; warna via argumen ke-2 `textureMaterial`, BUKAN
+  `tint` — `tint` hanya berpengaruh di preset pola. Bentuk KENTAL di §2.1
+  juga "lengket" — itu bentuk, bukan tekstur).
 - `berpasir` (sandy) = `berbutir` dengan `tint` pasir (`#d6c294`).
 - `bata` (brick) = `berpori` dengan `tint` bata (`#9b4a33`).
 - `rumput` (grass) = `berbulu` dengan `tint: "#ffffff"` (hijau alami map).
@@ -238,7 +270,7 @@ yang sudah di-export.
 
 | File | Durasi | Isi | Catatan |
 |---|---|---|---|
-| `out/demo-draft.mp4` | 6 dtk | Fase 1 (konversi dasar) | Tanpa post-processing (bloom/DOF/grade) |
+| `out/demo-draft.mp4` | 6 dtk | Fase 1 (dasar) | Tanpa post-processing (bloom/DOF/grade) |
 | `out/demo-v2.mp4` | 6 dtk | Fase 2 (efek non-padat) | Asap/glow/light shaft/debu/blast |
 | `out/demo-v3.mp4` | 6 dtk | Fase 3 (ekspresi) | faces-pack, blink, mulut bicara |
 | `out/demo-v4.mp4` | 8 dtk | Fase 4 — forms | 4 bentuk, preset default |
@@ -253,9 +285,9 @@ karena lint melarang beberapa root).
 
 | Aset / pekerjaan | Status | Catatan |
 |---|---|---|
-| Post-processing (bloom / DOF / grade) | BELUM | Tidak di-port dari Remotion (Fase 1). Gambar lebih datar dari aslinya. `Panggung.tsx` asli punya rantai warna akhir — tidak ikut di-port (`PostProcess` = 0 di engine). |
-| VO / audio pipeline | BELUM | Belum ada pipeline VO di HyperMotion. `Voiceover.tsx` asli (VO diletakkan `offset` detik setelah film mulai, file di `public/`) TIDAK di-port. |
-| Konstantinopel (port 713 baris) | BELUM | Film Konstantinopel belum di-port. Sumber ada (§2.9): `shots.tsx` 713 baris + `words.json` (narasi 92,48 dtk) + 3 set. |
+| Post-processing (bloom / DOF / grade) | BELUM | Belum ada di engine (Fase 1). Gambar lebih datar tanpa rantai warna akhir (`PostProcess` = 0 di engine). |
+| VO / audio pipeline | BELUM | Belum ada pipeline VO di HyperMotion. (Rencana: VO diletakkan `offset` detik setelah film mulai, file audio di `assets/`.) |
+| Konstantinopel (film kedua) | BELUM | Film Konstantinopel belum dibuat. Rencana: narasi 92,48 dtk + 3 set (lihat §2.9). |
 | HeightGround (terrain organik) | BELUM | Disebut di `references/gaya-visual.md` (bukit bergelombang, jalan berkelok) — tidak ada di engine (`HeightGround` = 0). |
 | GLTFLoader (model .glb/.gltf) | BELUM | Disebut di `references/gaya-visual.md` (boleh memuat model .glb/.gltf) — tidak ada di engine. |
 | FlameJet (semburan api) | BELUM | Disebut di `references/qa-dan-masalah.md` (semburan api) — tidak ada di engine (`FlameJet` = 0). |
@@ -365,25 +397,32 @@ komposisi Preview & Final), `src/index.ts` (4 baris).
 import { buildForm, withPreset, scaledPreset } from "./forms/index.js";
 const air = buildForm("liquid"); // default langsung pakai
 const sambal = buildForm("viscous", { color: 0x8b0000, flowSpeed: 0.15 });
+const deras = withPreset("liquid", { flowSpeed: 2 }); // preset object, bisa dipakai ulang
+const airDeras = buildForm("liquid", deras);
 const jellyBesar = buildForm("jelly", scaledPreset("jelly", 2));
+const mochiKiri = buildForm("gemoy", {}, { pos: [-2, 0, 0] }); // posisi awal
 group.add(air.group);
 // di update(tl): air.update(tl);
 ```
 
 ### Ekspresi
 ```js
-import { exprPreset, exprAtLevel } from "./expressions/index.js";
+import { resolveExpr, exprLevel } from "./expressions/index.js";
 import { smoothExpr } from "./expressions/transitions.js";
-const bingung = exprPreset("confused");
-const kaget3 = exprAtLevel("surprise", 3); // = shockMed
+// Satu ekspresi, siap tampil:
+const bingung = resolveExpr("confused"); // { face, overrides, hp, hy, lean, arms, label }
+const kaget3 = exprLevel("surprise", 3); // = resolveExpr("shockMed")
+// (exprPreset("confused") hanya mengembalikan preset mentah;
+//  exprAtLevel("surprise", 3) hanya mengembalikan nama "shockMed".)
 // Transisi halus (di update). Contoh lengkap yang JALAN ada di
 // films/expressions.js (buildExprShot) — tiru pola itu, jangan karang sendiri.
 const s = smoothExpr(T,
   [[0, "confused"], [0.7, "curious"], [1.3, "smileWide"]],
-  [[0.35, "glance", 0.3], [1.5, "cheek", 0.3]]);
+  { micro: [[0.35, "glance", 0.3], [1.5, "cheek", 0.3]] });
 // s = { face, overrides, hp, hy, lean, arms, label, inTransition }
-// lalu terapkan: setPackExpr(s.face, s.overrides) + pose dari s.hp/s.hy/s.lean
-// (setPackExpr + applyPose ada di engine; lihat films/expressions.js).
+// lalu terapkan: rig.setPackExpr(s.face, s.overrides) + pose dari s.hp/s.hy/s.lean
+// (setPackExpr = method rig avatar dari buildAvatar; applyPose ada di engine;
+//  lihat films/expressions.js).
 ```
 
 ### Tekstur
@@ -392,6 +431,7 @@ import { textureMaterial, setWaterTime } from "./textures/index.js";
 const glossy = textureMaterial("glossy"); // warna demo #d9a06a
 const kasarRapat = textureMaterial("kasar", null, { rep: [4, 4] });
 const air = textureMaterial("basah"); // biru #2a86c8
+const airHijau = textureMaterial("basah", null, { color: "#1a7a4a" }); // warna air via override, bukan argumen ke-2
 const bola = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), glossy);
 // di update(T): setWaterTime(T); // hanya bila ada "basah"
 ```

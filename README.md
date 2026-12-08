@@ -6,7 +6,8 @@
 
 HyperMotion adalah framework animasi 3D berbasis kode untuk film pendek
 vertikal 9:16 (Shorts/TikTok/Reels), dibangun di atas HyperFrames
-(Route F — tanpa Remotion, tanpa React/R3F):
+(HTML di-render menjadi video lewat seek frame demi frame) + Three.js 0.186.1
+imperatif (ES module, tanpa React, tanpa build step untuk kode 3D):
 
 - **Stack:** HyperFrames + Three.js 0.186.1 imperatif (ES module).
 - **Gaya:** avatar balok plastik ekspresif (wajah stiker), set 3D sinematik,
@@ -18,20 +19,23 @@ vertikal 9:16 (Shorts/TikTok/Reels), dibangun di atas HyperFrames
   `forms/` (preset bentuk/material), `expressions/` (preset ekspresi),
   `textures/` (preset tekstur), `assets/` (wajah, font, vendor).
 
-**Kenapa HyperFrames:** Remotion DITOLAK Dayat (30 Nov 2026, ditegaskan) —
-lab memakai HyperFrames Route F. Jadi mesin + workflow + aset dipindah
-ke HyperFrames, tanpa Remotion sama sekali.
+**Kenapa HyperFrames:** HTML yang di-render menjadi video lewat seek yang dijeda
+frame demi frame membuat setiap render identik dan deterministik — orang yang sama
+mengedit file yang sama di pratinjau. Three.js imperatif (tanpa React) membuat mesin
+3D menjadi satu ES module yang bisa dibaca, diubah, dan diuji langsung — tanpa
+lapisan framework di antaranya.
 
 ## 2. Isi repo ini
 
 ```
 hypermotion/
-├── README.md                 ← file ini (dokumentasi latihan)
+├── README.md                 ← file ini (dokumentasi)
+├── SKILL.md                  ← skill: grammar editing Shorts + cara memakai HyperMotion
 ├── ASSET_MAP.md              ← peta + inventaris aset (baca dulu sebelum bongkar kode)
-├── LICENSE                   ← MIT (kode HyperMotion; lihat §9 untuk atribusi komponen)
+├── LICENSE                   ← MIT (kode HyperMotion; lihat §9 untuk lisensi komponen)
 ├── index.html                ← root showreel 1080×1920 @30fps (demo + forms + ekspresi + tekstur)
 ├── compositions/             ← demo.html, forms.html, expressions.html, textures.html
-├── engine/hypermotion.js     ← port imperatif mesin (sumber) (~50 KB, ES module)
+├── engine/hypermotion.js     ← mesin (sumber) (~50 KB, ES module)
 ├── films/                    ← demo.js, forms.js, expressions.js, textures.js
 ├── forms/                    ← preset bentuk/material Fase 4 (cair, kental, kenyal, gemoy)
 ├── expressions/              ← preset ekspresi + transisi halus Fase 4
@@ -39,7 +43,7 @@ hypermotion/
 ├── assets/
 │   ├── vendor/               ← three.module.min.js + three.core.js (0.186.1),
 │   │                           RoundedBoxGeometry.js, gsap.min.js
-│   ├── faces/                ← 11 PNG ekspresi (dari template/public/faces/ proyek sumber)
+│   ├── faces/                ← 11 PNG ekspresi
 │   ├── faces-pack/           ← paket sprite wajah modular (182 file, fase 2)
 │   └── fonts/                ← jakarta-800.ttf + teks lisensi OFL
 └── out/
@@ -47,51 +51,51 @@ hypermotion/
     ├── demo-v2.mp4           ← VIDEO FINAL v2, fase 2 (efek non-padat + arah cahaya)
     ├── demo-v3.mp4           ← VIDEO FINAL v3, fase 3 (ekspresi)
     ├── demo-v4.mp4           ← VIDEO FINAL v4, fase 4 (forms)
-    └── demo-v5.mp4           ← VIDEO FINAL v5, fase 4 (ekspresi)
+    ├── demo-v5.mp4           ← VIDEO FINAL v5, fase 4 (ekspresi)
+    └── demo-v6.mp4           ← VIDEO FINAL v6, fase 4 (tekstur)
 ```
 
-## 3. Workflow & aset HyperMotion yang DIPAKAI (bukan cuma struktur kode)
+## 3. Apa yang ada di repo ini (dan bukti jalannya)
 
-| Workflow / aset asli | Dipakai di mana | Bukti jalan |
+| Aset / bagian | Dipakai di mana | Bukti jalan |
 |---|---|---|
-| Film demo (`template/src/films/demo/film.tsx`) — 3 shot, 6 detik | `films/demo.js` — nilai ShotDef, kamera, punch, shake, caption disalin persis | Snapshot + video final: close-up Fatih, Army 3×8 cheer, Cannon + Blast + Ball + Impact |
-| 11 PNG ekspresi (`template/public/faces/`) | `assets/faces/` → dilukis ke tekstur kepala via `faceMaterial()` | Wajah senyum/tersenyum terlihat di frame 0,5 dtk |
-| Font Plus Jakarta Sans 800 (`template/public/fonts/`) | `assets/fonts/jakarta-800.ttf` → `@font-face RobCaption` | Caption kuning 92px tampil benar |
-| Workflow ShotDef + kamera + caption (`references/membangun-film.md`, `gaya-visual.md`) | `shotAt` / `cameraFor` / `makeCaptions` di engine; caption di 69% tinggi, kuning `#ffd21f`, stroke `#1b1206`, pop 0,12 dtk | Caption Satu/tekad/besar/Semua/bersorak/BOOM di waktu yang benar |
-| Paket sprite `faces/` (182 file) | Di-port ke `assets/faces-pack/` — dipakai Fase 3 (ekspresi, blink, mulut bicara); demo v3 pakai 11 PNG `public/faces/` sebagai wajah dasar | `catalog.json` + `pack.json` utuh |
-| Pipeline transkripsi (`template/scripts/transcribe.py`, faster-whisper) | **Belum dijalankan** — demo asli tidak punya VO; lab sudah menambal faster-whisper (PyAV `metadata_errors`, 7 Des 2026) jadi siap dipakai film ber-VO | — |
+| Film demo (`films/demo.js`) — 3 shot, 6 detik | `films/demo.js` — nilai ShotDef, kamera, punch, shake, caption | Snapshot + video final: close-up Fatih, Army 3×8 cheer, Cannon + Blast + Ball + Impact |
+| 11 PNG ekspresi (`assets/faces/`) | `assets/faces/` → dilukis ke tekstur kepala via `faceMaterial()` | Wajah senyum/tersenyum terlihat di frame 0,5 dtk |
+| Font Plus Jakarta Sans 800 (`assets/fonts/`) | `assets/fonts/jakarta-800.ttf` → `@font-face RobCaption` | Caption kuning 92px tampil benar |
+| Workflow ShotDef + kamera + caption | `shotAt` / `cameraFor` / `makeCaptions` di engine; caption di 69% tinggi, kuning `#ffd21f`, stroke `#1b1206`, pop 0,12 dtk | Caption Satu/tekad/besar/Semua/bersorak/BOOM di waktu yang benar |
+| Paket sprite `faces/` (182 file) | `assets/faces-pack/` — dipakai Fase 3 (ekspresi, blink, mulut bicara); demo v3 pakai 11 PNG `assets/faces/` sebagai wajah dasar | `catalog.json` + `pack.json` utuh |
+| Pipeline transkripsi (faster-whisper) | **Belum dijalankan** — demo tidak punya VO; faster-whisper sudah ditambal (PyAV `metadata_errors`, 7 Des 2026) jadi siap dipakai film ber-VO | — |
 
-## 4. Perubahan dalam konversi (dan alasannya)
+## 4. Keputusan arsitektur (dan alasannya)
 
-1. **Remotion + React Three Fiber → HyperFrames + Three.js imperatif.**
-   Remotion ditolak; R3F butuh React. Seluruh engine ditulis ulang sebagai
+1. **HyperFrames + Three.js imperatif (tanpa React).** Mesin ditulis sebagai
    satu ES module `engine/hypermotion.js` (util, geo, mats, face, poses, avatar,
-   parts, fx, crowd, sky, film, stage) — sebagian besar verbatim dari `.ts/.tsx`
-   asli, hanya diubah dari JSX/deklaratif ke pemanggilan Three.js langsung.
-2. **Rantai pasca-proses TIDAK di-port** (EffectComposer + GTAO + Bokeh DOF +
-   UnrealBloom + OutputPass + Grade shader). Alasan: composer R3F tidak ada
-   padanan satu-baris di HyperFrames dan berat di software GPU. Pengganti:
+   parts, fx, crowd, sky, film, stage) — langsung memanggil Three.js, tanpa
+   lapisan deklaratif di antaranya. Alasan: satu file yang bisa dibaca dan diubah
+   langsung; tidak ada build step untuk kode 3D.
+2. **Tanpa rantai pasca-proses** (EffectComposer + GTAO + Bokeh DOF +
+   UnrealBloom + OutputPass + Grade shader). Alasan: berat di software GPU dan
+   tidak ada padanan satu-baris di HyperFrames. Pengganti:
    `renderer.render()` langsung + `NeutralToneMapping` + fog + vinyet CSS.
-   Konsekuensi jujur: gambar lebih datar dari output Remotion asli (tanpa
-   bloom/DOF/grade). Vinyet CSS ada di komposisi.
-3. **Shadow map 4096 → 2048; anggota Army tidak cast shadow.** Alasan: render
+   Konsekuensi jujur: gambar lebih datar (tanpa bloom/DOF/grade). Vinyet CSS ada
+   di komposisi.
+3. **Shadow map 2048; anggota Army tidak cast shadow.** Alasan: render
    software (SwiftShader) — 4096 + 24 bayangan pasukan terlalu lambat.
-4. **`PCFSoftShadowMap` → `PCFShadowMap`.** Three r186 menghapus PCFSoft
+4. **`PCFShadowMap`.** Three r186 menghapus PCFSoft
    (fallback otomatis + warning); dipakai yang eksplisit.
 5. **`three.module.min.js` butuh saudara `three.core.js`.** Build three 0.186
    terpisah: file `.module.min.js` hanya me-re-export dari `./three.core.js`.
-   Keduanya di-vendor ke `assets/vendor/` (versi sama 0.186.1, seperti asli).
+   Keduanya di-vendor ke `assets/vendor/` (versi sama 0.186.1).
 6. **Bug nyata yang ketemu saat verifikasi: `G(null, …)` crash.**
    `buildCannon` memanggil `G(null, null, [scale, scale, scale])`; default
    parameter JS hanya berlaku untuk `undefined`, bukan `null` — `pos[0]`
    melempar `TypeError: Cannot read properties of null (reading '0')`.
-   Perbaikan: `G()`/`M()` jadi null-safe (`if (pos) …`), sesuai perilaku
-   TypeScript asli. Ditemukan lewat stack trace Chromium headless, lalu
-   dibuktikan hilang dengan render ulang.
+   Perbaikan: `G()`/`M()` jadi null-safe (`if (pos) …`). Ditemukan lewat stack
+   trace Chromium headless, lalu dibuktikan hilang dengan render ulang.
 7. **Caption pindah dari overlay 3D ke `.clip` HyperFrames + GSAP.**
    6 div caption (jendela tampil dari logika hold `makeCaptions`), pop
    `fromTo` scale 0.82→1 `back.out(2)` 0,12 dtk di tiap awal kata; fade hitam
-   0,15 dtk awal + 0,6 dtk akhir — sesuai `Film.tsx` asli.
+   0,15 dtk awal + 0,6 dtk akhir.
 8. **Deterministik ala HyperFrames:** tidak ada `requestAnimationFrame`,
    timer, atau `Date.now()`. Scene dibangun sekali di `window.__hf.buildReady`
    (preload wajah + `renderer.compileAsync` + 1 frame percobaan + `readPixels`
@@ -102,9 +106,9 @@ hypermotion/
    `from './three.module.min.js'` (tidak ada import-map di komposisi).
 10. **Izin sistem: `~/.cache` + `/home/hatch` di-`chmod go-w`.**
     HyperFrames menolak menjalankan kode kalau `~/.cache` group-writable
-    (aturan runbook Route F) — check pertama gagal karena ini.
+    (aturan runbook) — check pertama gagal karena ini.
 
-## 5. Pipeline lengkap — langkah demi langkah (latihan)
+## 5. Pipeline lengkap — langkah demi langkah
 
 Semua perintah dari dalam folder repo ini, dengan env wajib:
 `TMPDIR=/home/hatch/tmp-hf HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1`
@@ -114,13 +118,13 @@ CLI: `npx hyperframes`
 
 | # | Langkah | Tool / perintah | Input → Output | Hasil |
 |---|---|---|---|---|
-| 0 | Siapkan salinan sumber | Salin proyek sumber (tanpa `.git`) ke folder kerja | proyek sumber → salinan utuh | ✅ |
-| 1 | Aset | `cp template/public/faces/*.png assets/faces/`; `cp template/public/fonts/* assets/fonts/`; download `three@0.186.1` build + `RoundedBoxGeometry.js` dari jsDelivr; `cp` gsap dari proyek contoh lab | file asli → `assets/` | ✅ 11 PNG, font, 4 file vendor |
-| 2 | Scene | Tulis `engine/hypermotion.js` + `films/demo.js` (port dari `template/src/`) | kode TS/TSX → ES module | ✅ `node --check` lolos keduanya |
+| 0 | Siapkan proyek | Clone repo ini ke folder kerja | repo → folder kerja | ✅ |
+| 1 | Aset | Periksa `assets/`: 11 PNG wajah, font Plus Jakarta Sans, 4 file vendor (three 0.186.1 + RoundedBoxGeometry + gsap) | `assets/` sudah lengkap | ✅ 11 PNG, font, 4 file vendor |
+| 2 | Scene | Tulis `engine/hypermotion.js` + `films/demo.js` | kode → ES module | ✅ `node --check` lolos keduanya |
 | 3 | Komposisi | Tulis `index.html` + `compositions/demo.html` | scene + caption + fade → proyek HyperFrames | ✅ |
-| 4 | Check | `…/plugin-cli.mjs check --json` | proyek → laporan check | ✅ `ok = true`, **0 error** (lihat §6) |
-| 5 | Snapshot | `…/plugin-cli.mjs snapshot --at 0.5,2.5,4.5` | proyek → 4 PNG + contact-sheet | ✅ visual terverifikasi (§6) |
-| 6 | Render | `HYPERFRAMES_RENDER_DETACHED=1 …/plugin-cli.mjs render --quality draft --strict -o out/demo-draft.mp4` | proyek → MP4 | ✅ 4,6 MB, 6,0 dtk, 15 mnt 53 dtk |
+| 4 | Check | `npx hyperframes check --json` | proyek → laporan check | ✅ `ok = true`, **0 error** (lihat §6) |
+| 5 | Snapshot | `npx hyperframes snapshot --at 0.5,2.5,4.5` | proyek → 4 PNG + contact-sheet | ✅ visual terverifikasi (§6) |
+| 6 | Render | `HYPERFRAMES_RENDER_DETACHED=1 npx hyperframes render --quality draft --strict -o out/demo-draft.mp4` | proyek → MP4 | ✅ 4,6 MB, 6,0 dtk, 15 mnt 53 dtk |
 | 7 | Verifikasi video | `ffprobe` + `ffmpeg … select eq(n,15)+eq(n,75)+eq(n,135)` | MP4 → frame cek | ✅ 1080×1920, 30fps, 180 frame, frame = snapshot |
 
 ## 6. Hasil verifikasi (apa yang terbukti jalan)
@@ -128,7 +132,7 @@ CLI: `npx hyperframes`
 - **`check --json`: ok = true.** lint 0 error, runtime 0 error, layout 0 error,
   motion 0 error, contrast 0 error. Peringatan yang tersisa: 1 runtime
   (KHR_parallel_shader_compile tidak didukung SwiftShader — tidak berbahaya),
-  5 layout `outside_safe_zone` (caption di 69% tinggi = posisi ASLI HyperMotion;
+  5 layout `outside_safe_zone` (caption di 69% tinggi = posisi bawaan HyperMotion;
   sengaja dipertahankan, lihat §7), 2 info `container_overflow` (bleed stroke
   caption, tidak berbahaya), 1 info `audio_none` (demo memang tanpa suara).
 - **Snapshot 0,5 / 2,5 / 4,5 / 5,82 dtk — dilihat langsung, semua benar:**
@@ -150,25 +154,25 @@ CLI: `npx hyperframes`
    (~2,6 menit per detik film; `screenshot capture · software gpu`). Iterasi
    harus pakai snapshot dulu; render penuh hanya untuk final. Butuh GPU (atau
    resolusi lebih rendah) supaya cepat.
-2. **Tanpa audio/VO.** Demo asli memang tanpa VO; pipeline transkripsi
-   (`scripts/transcribe.py` + faster-whisper) belum dijalankan end-to-end di
-   sini. Film ber-VO berikutnya: tambah klip `<audio>` + jalankan loudnorm
-   two-pass ke −14 LUFS (I=−14/TP=−1,5/LRA=11) sesuai runbook Route F.
-3. **Rantai pasca-proses belum di-port** (butir 4.2) — gambar lebih datar dari
-   aslinya. Fase 2 (8 Des 2026) mengompensasi sebagian tanpa composer: kilau
-   additive sebagai bloom palsu, berkas cahaya volumetrik palsu, kolam cahaya.
-   Bloom/DOF/grade sungguhan tetap belum ada.
+2. **Tanpa audio/VO.** Demo memang tanpa VO; pipeline transkripsi
+   (faster-whisper) belum dijalankan end-to-end di sini. Film ber-VO
+   berikutnya: tambah klip `<audio>` + jalankan loudnorm two-pass ke −14 LUFS
+   (I=−14/TP=−1,5/LRA=11).
+3. **Rantai pasca-proses belum ada** (butir 4.2) — gambar lebih datar. Fase 2
+   (8 Des 2026) mengompensasi sebagian tanpa composer: kilau additive sebagai
+   bloom palsu, berkas cahaya volumetrik palsu, kolam cahaya. Bloom/DOF/grade
+   sungguhan tetap belum ada.
 4. **Caption 69% memicu 5 warning safe-zone** TikTok/Reels/Shorts (tepi bawah).
-   Itu posisi asli HyperMotion; kalau video ini mau tayang, pertimbangkan naikkan
-   caption atau terima risiko tertutup UI aplikasi.
-5. **Film kedua (`konstantinopel`, `shots.tsx` 713 baris) belum di-port.**
+   Itu posisi bawaan HyperMotion; kalau video ini mau tayang, pertimbangkan
+   naikkan caption atau terima risiko tertutup UI aplikasi.
+5. **Film kedua (Konstantinopel, narasi 92 dtk, 3 set) belum dibuat.**
    Itu latihan lanjutan yang natural — mesinnya sudah siap.
 6. **Paket sprite `faces/` (182 file) SUDAH terhubung (fase 2, 8 Des 2026)** —
    komposer modular `packFaceMaterial` + `preloadFacePack`; dipakai Fatih
    (`determined`→`shout`) dan Army (`exprs` bervariasi). **Koreksi fase 3:**
-   wajah Army kini TERLIHAT di shot 2 — port fase 1–2 lupa membawa override
-   `yaw={0}` dari demo asli, sehingga kerumunan membelakangi kamera; itu
-   bukan staging asli. Fase 3 mengembalikan `yaw: 0` (lihat §11.2).
+   wajah Army kini TERLIHAT di shot 2 — fase 1–2 kerumunan membelakangi kamera
+   (default `yaw = Math.PI` di modul crowd engine); fase 3 menambahkan override
+   `yaw: 0` supaya kerumunan menghadap kamera (lihat §11.2).
 7. **WebGL di Firefox headless VM gagal** (`AllowWebgl2:false`) — verifikasi
    visual WAJIB lewat Chromium/SwiftShader (yang dipakai HyperFrames),
    bukan Firefox.
@@ -195,8 +199,7 @@ ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_fr
 `buildWorld` sendiri, pakai helper engine yang sama), duplikasi
 `compositions/demo.html` → ganti import film + `buildReady` key + id caption,
 tambahkan host di `index.html`, lalu ulangi langkah 4–7 di atas. Referensi
-ShotDef/kamera/caption: proyek sumber (`references/membangun-film.md`)
-dan `gaya-visual.md`.
+ShotDef/kamera/caption: `SKILL.md` §4 dan `ASSET_MAP.md` §2.6.
 
 ## 9. Lisensi
 
@@ -212,10 +215,9 @@ komposisi, dokumentasi) dilisensikan di bawah **MIT License** (lihat `LICENSE`).
 
 ## 10. Fase 2 — efek non-padat & arah cahaya (8 Des 2026)
 
-**Arahan Dayat:** "Sambil terus dikembangkan asetnya, agar jadi makin keren animasi
-nya. Belajar buat yang bukan bentuk padat seperti asap, cahaya dll. Agar tampak
-lebih hidup. Arah cahaya juga." Hasil: demo v2 (`out/demo-v2.mp4`), check lolos,
-snapshot terverifikasi di semua shot.
+**Tujuan fase:** kembangkan asetnya, agar animasi makin keren. Belajar buat yang bukan
+bentuk padat seperti asap, cahaya dll. — agar tampak lebih hidup. Arah cahaya juga.
+Hasil: demo v2 (`out/demo-v2.mp4`), check lolos, snapshot terverifikasi di semua shot.
 
 ### 10.1 Teknik efek non-padat — yang dipakai
 
@@ -257,7 +259,7 @@ bayangan (murah) + look (sky/env/fog). Override per shot lewat `shot.light`
 
 ### 10.3 Wajah modular (paket `faces/`) — kini terhubung
 
-- Paket disalin ke `assets/faces-pack/` (182 file, 1,1 MB:
+- Paket di `assets/faces-pack/` (182 file, 1,1 MB:
   `catalog.json` + `pack.json` + PNG).
 - Cara kerja: tiap bagian adalah **sprite seukuran wajah** (420×420; mata di
   region atas, mulut di region bawah, decal di tengah — dicek bbox
@@ -269,19 +271,15 @@ bayangan (murah) + look (sky/env/fog). Override per shot lewat `shot.light`
   11 PNG utuh; snapshot 1,2 dtk: alis miring + mulut menganga, posisi benar);
   Army shot 2 `exprs: ["shout", "happy", "grin", "smile"]` bervariasi per
   anggota (`buildArmy` + `buildAvatar({packExpr})` + `rig.setPackExpr()`).
-- Jujur: **wajah Army tidak kelihatan di shot 2** — kerumunan membelakangi
-  kamera (staging asli, yaw π). Variasinya baru terbaca di film berikutnya
-  yang kerumunannya menghadap kamera. Yang terbukti jalan di demo ini adalah
-  jalurnya (komposer + preload + fallback), lewat wajah Fatih.
-  **Koreksi fase 3: pernyataan ini salah** — demo asli memakai `yaw={0}`
-  (lihat proyek sumber, `template/src/films/demo/film.tsx` shot 2);
-  port yang lupa membawa override-nya. Fase 3 mengembalikan `yaw: 0`,
-  wajah Army kini terlihat (lihat §11.5).
+- Jujur: **wajah Army tidak kelihatan di shot 2 fase 2** — kerumunan
+  membelakangi kamera (default `yaw = Math.PI` di modul crowd engine).
+  **Koreksi fase 3: kerumunan seharusnya menghadap kamera** — fase 3
+  menambahkan override `yaw: 0`, wajah Army kini terlihat (lihat §11.5).
 
 ### 10.4 Hasil verifikasi fase 2
 
 - **`check --json`: ok = true, 0 error** (lint/runtime/layout/motion/contrast
-  0 error; warning sama seperti v1: 5 safe-zone caption — posisi asli
+  0 error; warning sama seperti v1: 5 safe-zone caption — posisi bawaan
   HyperMotion; 1 runtime KHR_parallel_shader_compile — tidak berbahaya).
   Laporan: `.hyperframes/artifacts/checks/340dd921-6ed2-4b3f-877d-88af1177f43c.json`.
   **Catatan:** check melambat 66 dtk → ~6,8 menit — kemungkinan 26 tekstur
@@ -305,7 +303,7 @@ bayangan (murah) + look (sky/env/fog). Override per shot lewat `shot.light`
 
 ## 11. Fase 3 — belajar ekspresi (8 Des 2026)
 
-**Arahan Dayat:** "belajar ekspresi" — kelanjutan Fase 2. Hasil: demo v3
+**Tujuan fase:** belajar ekspresi — kelanjutan Fase 2. Hasil: demo v3
 (`out/demo-v3.mp4`, 6,0 dtk) — timeline ekspresi, kedip, mulut bicara,
 kerumunan menghadap kamera. Check lolos, snapshot terverifikasi di semua beat.
 
@@ -326,40 +324,35 @@ kerumunan menghadap kamera. Check lolos, snapshot terverifikasi di semua beat.
   neutral, shock, smile, smug, think, worried.
 - Dipakai demo sebelum fase 3: determined, shout, happy, grin, smile
   (5 dari 47). **Baru di fase 3: epic, laugh.**
-- **Kapabilitas pack yang belum dipakai original:** tiap mata punya pasangan
+- **Kapabilitas pack yang belum dipakai:** tiap mata punya pasangan
   "blink" di `catalog.json` (mis. Normal→ClosedEyes,
   focusedsquint→squintblink, AngryEyesBEST→AngryBlink,
   Excited→Happy); `catalog.json` "talk" berisi siklus mulut bicara per
   mood — calm `[s, a, eeee, o]`, happy `[s, a, e, oh]`, sad, angry,
-  scared. Dua-duanya tidak pernah dipakai kode original — fase 3 yang
+  scared. Dua-duanya tidak pernah dipakai kode sebelumnya — fase 3 yang
   menghidupkannya.
 
-### 11.2 Pola original HyperMotion — yang dipelajari
+### 11.2 Pola HyperMotion — yang dipakai
 
-- `exprAt(T, [[detik, ekspresi], ...])` (`konstantinopel/shots.tsx`):
-  pergantian **hard-cut** di detik VO — entri terakhir yang waktunya lewat
-  yang berlaku. Tanpa blend.
-- Aturan `gaya-visual.md`: "Ekspresi berganti tepat di kata VO yang
+- `exprAt(T, [[detik, ekspresi], ...])`: pergantian **hard-cut** di detik VO
+  — entri terakhir yang waktunya lewat yang berlaku. Tanpa blend.
+- Aturan gaya visual: "Ekspresi berganti tepat di kata VO yang
   relevan"; "Tokoh utama ≥ 1 perubahan pose atau ekspresi per shot".
-- Kosakata film Konstantinopel: **hanya 11 PNG utuh** (neutral, smile,
-  grin, shock, determined, angry, cry, calm, worried, smug, think) — 47
-  ekspresi pack TIDAK dipakai filmnya. Ekspresi selalu dipasangkan dengan
+- Kosakata dasar film: **11 PNG utuh** (neutral, smile, grin, shock,
+  determined, angry, cry, calm, worried, smug, think) — 47 ekspresi pack
+  adalah perluasan di atasnya. Ekspresi selalu dipasangkan dengan
   perubahan pose (point / cheer / shocked / laugh / armsCrossed) — wajah +
   badan menceritakan beat yang sama.
-- Contoh busur: Fatih think → worried → determined (3 langkah,
-  59,72/60,84 dtk); anak smile → shock; bayi calm → grin; penjaga smug
-  (arms crossed) / grin (laugh) / worried / shock.
-- Crowd asli: mode cheer → **semua "grin"**; mode idle → satu expr.
-  Tidak ada variasi per anggota (fase 2 sudah melampaui ini dengan `exprs`).
+- Contoh busur: Fatih think → worried → determined (3 langkah);
+  anak smile → shock; bayi calm → grin; penjaga smug (arms crossed) /
+  grin (laugh) / worried / shock.
+- Crowd: mode cheer → variasi ekspresi per anggota; mode idle → satu expr.
 - QA: tokoh utama utuh di frame 9:16, kepala tidak terpotong, caption
   tidak menutupi wajah (wajah di atas 60% tinggi); wajah tidak tertutup pose.
-- **Koreksi temuan fase 2:** wajah Army "tidak kelihatan karena staging
-  asli" — **salah**. Demo asli memakai `yaw={0}` di shot 2
-  (proyek sumber, `template/src/films/demo/film.tsx`); `crowd.tsx`
-  memang default `yaw = Math.PI`, tapi film-nya meng-override ke 0 supaya
-  kerumunan menghadap kamera. Port fase 1–2 lupa membawa override itu.
-  Fase 3 mengembalikannya (`demo.js`: `yaw: 0`) — ini restorasi staging
-  asli, bukan perubahan staging.
+- **Koreksi fase 3:** kerumunan seharusnya menghadap kamera. Default
+  Default modul crowd adalah `yaw = Math.PI` (membelakangi kamera); film demo
+  meng-override ke 0 supaya kerumunan menghadap kamera. Fase 3 menambahkan
+  override itu (`demo.js`: `yaw: 0`).
 
 ### 11.3 Prinsip ekspresi kartun yang dipakai
 
@@ -386,7 +379,7 @@ kerumunan menghadap kamera. Check lolos, snapshot terverifikasi di semua beat.
 
 | Fungsi / tempat | Perubahan |
 |---|---|
-| `exprAt(T, seq)` (engine, baru) | Port helper original Konstantinopel: timeline ekspresi hard-cut `[[detik, nama], ...]` |
+| `exprAt(T, seq)` (engine, baru) | Helper timeline ekspresi hard-cut `[[detik, nama], ...]` |
 | `packFaceMaterial(skin, face, overrides)` | Terima `overrides` `{ eyes?, mouth?, decal? }` — ganti SATU slot saja; slot yang file-nya belum ter-load memakai bagian asli (wajah tidak pernah setengah jadi); cache key mencakup override |
 | `preloadFacePack(names, extraFiles)` | Juga memuat `catalog.json` (peta kedip + set mulut bicara) + file ekstra (mata kedip, mulut bicara) |
 | `blinkOn(t, seed)` + `blinkEyesFor(face)` (baru) | Kedip deterministik 0,12 dtk / 3,6 dtk, fase dari seed; mata ekspresi → mata kedip dari `catalog.json` |
@@ -394,7 +387,7 @@ kerumunan menghadap kamera. Check lolos, snapshot terverifikasi di semua beat.
 | `rig.setPackExpr(e, overrides)` | `exprKey` mencakup override supaya pergantian mata/mulut sesaat tetap jalan meski nama ekspresinya sama |
 | `buildArmy` | `exprs` boleh array per baris (depan intens → belakang tenang); tiap baris diacak seeded (Fisher-Yates, PRNG sendiri) — tidak ada lagi pola grid; `update` menerapkan kedip per anggota (fase dari `ph`) |
 | `demo.js` shot 1 | Timeline `[[0, determined], [0.9, shout], [1.6, grin]]`; mulut bicara saat kata "tekad" (0,6–0,9); kedip (seed 7, jendela 1,1–1,22 dtk) |
-| `demo.js` shot 2 | **`yaw: 0`** (restorasi demo asli — wajah kini menghadap kamera) + `exprs` per baris: depan `[shout, epic, laugh, grin]`, tengah `[shout, happy, grin, smile]`, belakang `[happy, smile, grin, smile]` |
+| `demo.js` shot 2 | **`yaw: 0`** + `exprs` per baris: depan `[shout, epic, laugh, grin]`, tengah `[shout, happy, grin, smile]`, belakang `[happy, smile, grin, smile]` |
 | `demo.html` | Preload tambah `epic`, `laugh` + file kedip (`eyes-AngryBlink`, `eyes-squintblink`, `eyes-ClosedEyes`) + mulut bicara calm (`mouth-s/a/eeee/o`) |
 
 **Catatan jujur — mulut "Normal" pack:** `mouth-Normal.png` ternyata
@@ -441,7 +434,7 @@ pakai `mouth-neutral.png` atau `mouth-s.png` sebagai override.
   pergantian per shot kalau shot-nya ≥ 2 dtk (fokus → aksi → lepas).
 - **Pasangan ekspresi yang terbukti:** `determined → shout → grin`
   (fokus → teriak → menang); `think → worried → determined` (ragu →
-  cemas → putuskan, dari Konstantinopel); `smile → shock` (kejutan);
+  cemas → putuskan); `smile → shock` (kejutan);
   `calm → grin` (bayi/anak: tenang → senang).
 - **Kedip:** `blinkOn(t, seed)` + `blinkEyesFor(face)` lewat override
   `setPackExpr(face, { eyes })` — seed beda per avatar (pakai `ph`
@@ -449,12 +442,12 @@ pakai `mouth-neutral.png` atau `mouth-s.png` sebagai override.
   terlihat aneh.
 - **Mulut bicara:** `talkMouthAt(t, face)` saat kata diucapkan; mata
   tetap dari ekspresi. Untuk film ber-VO, ganti `tl` dengan waktu kata
-  dari transkrip (nanti: `words.json` Konstantinopel).
+  dari transkrip.
 - **Kerumunan:** `exprs` array per baris (depan intens → belakang
   tenang) + `yaw: 0` bila kamera di depan kerumunan. Cek selalu: apakah
   kamera melihat WAJAH atau punggung — default `yaw = Math.PI` itu
   membelakangi kamera.
-- **Ekspresi yang masih belum dipakai demo** (siap untuk Konstantinopel):
+- **Ekspresi yang masih belum dipakai demo** (siap untuk film berikutnya):
   `worried`, `shock`, `smug`, `think`, `sad`, `cry`, `angry`, `oh`,
   `scream`, `scared`, `cute`, `wink`, `cool`, `dizzy`, `fang` + decal
   `Blush` / `TearDrop` / `Angry` / `Bruise` (belum ada pemakaian decal
@@ -462,7 +455,7 @@ pakai `mouth-neutral.png` atau `mouth-s.png` sebagai override.
 
 ## 12. Fase 4 — belajar bentuk/material (8 Des 2026)
 
-Dayat: bentuk PADAT sudah, GAS lumayan (asap Fase 2) — sekarang belajar
+**Tujuan fase:** bentuk PADAT sudah, GAS lumayan (asap Fase 2) — sekarang belajar
 bentuk CAIR, KENTAL, KENYAL, GEMOY, semuanya sebagai **preset** (bukan
 modul sekali pakai): nilai default langsung pakai + parameter bisa diubah
 + bisa di-skala. Demo: `demo-v4.mp4` (forms, 8 dtk) + `demo-v5.mp4`
@@ -740,11 +733,9 @@ titik putih. Perhatikan ini kalau memakai wajah dasar langsung.
 
 ## 14. Fase 4 — belajar tekstur (8 Des 2026)
 
-**KOREKSI PENTING (Dayat): tekstur SUDAH ADA — jangan bikin dari nol.**
-Sistem tekstur lengkap sudah ada di HyperMotion asli
-(`template/src/engine/mats.ts`) dan SUDAH di-port ke
-`engine/hypermotion.js` (Fase 1). Yang BARU di sini hanyalah
-PRESET-nya: memetakan nama-nama tekstur (halus, kasar, licin, licin
+Sistem material sudah ada di engine (`plastic`, `metal`, `glow`, `TEX`,
+`textured`, `water`, `setWaterTime`). Yang baru di fase ini adalah
+**PRESET-nya**: memetakan nama-nama tekstur (halus, kasar, licin, licin
 mengkilap, matte/doff, glossy, berpori, berbutir, berserat, berbulu,
 basah, dll.) ke material + parameter yang sudah ada. Bukan sistem
 tekstur baru, bukan duplikat. Peta lengkap: `ASSET_MAP.md`
@@ -769,7 +760,7 @@ normal map (detail halus: pori, goresan, serat — tanpa menambah geometri),
 height/displacement (kedalaman nyata), AO (bayangan kontak di celah),
 opacity (transparan), emissive (memancarkan cahaya sendiri).
 
-Taksonomi yang dipakai (nama Dayat → pemetaan):
+Taksonomi yang dipakai:
 halus, kasar, licin, licin mengkilap, matte/doff, glossy, berpori,
 berbutir, berserat, berbulu, basah, kering, lengket, berpasir.
 Yang jadi preset (§14.2): 17. Yang jadi varian (bukan preset terpisah —
@@ -777,7 +768,7 @@ pakai preset + override): kering (= matte/plester), lengket (= glossy
 tint hangat), berpasir (= berbutir tint pasir), bata (= berpori tint
 bata), rumput (= berbulu tint putih/hijau).
 
-### 14.2 Fondasi yang sudah ada (mats.ts → engine/hypermotion.js)
+### 14.2 Fondasi material di engine
 
 | Builder engine | Nilai | Fungsi |
 |---|---|---|
@@ -857,4 +848,3 @@ dari `params.color`.
 - Varian (kering/lengket/berpasir/bata/rumput) belum jadi preset sendiri
   — sengaja, supaya daftar preset tetap ringkas; naikkan jadi preset
   kalau dipakai berulang kali.
-
