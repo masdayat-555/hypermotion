@@ -34,6 +34,7 @@ mesin memangkas grammar.
 
 | Tahap | Bab |
 |---|---|
+| Pintu masuk seluruh ekosistem video motion (skill induk) | Skill `motion` — `~/workspace/custom-skills/motion/SKILL.md` |
 | Mau mulai / proyek baru | §2 Quickstart |
 | Merencanakan video (bahan, cerita, hook) | §3.1–§3.4, §3.9 |
 | Menulis shot / membangun film | §4 Film |

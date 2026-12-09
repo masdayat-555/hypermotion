@@ -5,6 +5,10 @@ kombinasi 2D + 3D — jalurnya apa, gayanya yang mana, render-nya lewat mana.
 Satu mesin di bawah semuanya: **HyperFrames** (HTML di-render jadi video
 frame demi frame, deterministik). Bedanya ada di isi komposisinya.
 
+**Pintu masuk:** skill induk `motion`
+(`~/workspace/custom-skills/motion/SKILL.md`) — baca itu dulu; peta ini
+adalah detailnya (jalur + gaya) yang dirujuk skill induk.
+
 Acuan visual gaya: space **Katalog Gaya Motion-Craft** (sidebar) + kartu
 per gaya di `~/workspace/projects/motion-craft/styles-catalog/cards/`.
 Spesifikasi tiap gaya: `~/workspace/projects/motion-craft/hyperframes/references/styles/`.
