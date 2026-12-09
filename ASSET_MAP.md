@@ -27,7 +27,7 @@
 | Skala intensitas ekspresi (level 1–5) | `exprLevel(keluarga, level)` | `expressions/presets.js` | `exprLevel("surprise", 3)` → ekspresi siap tampil (= `resolveExpr("shockMed")`); `exprAtLevel` sendiri hanya mengembalikan nama |
 | Transisi ekspresi yang halus (tidak kaku) | `smoothExpr(T, seq, opts)` | `expressions/transitions.js` | `smoothExpr(T, [[0,"confused"],[0.7,"curious"]], { micro: [[0.35,"glance",0.3]] })` |
 | Pakai tekstur (halus, kasar, licin, …) | `textureMaterial(nama)` | `textures/presets.js` | `textureMaterial("glossy")` → `THREE.Material` |
-| Ubah parameter tekstur (roughness, kilap, pola) | override params | `textures/presets.js` | `textureMaterial("kasar", null, { rep: [4,4] })` |
+| Ubah parameter tekstur (roughness, kilap, pola) | override params | `textures/presets.js` | `textureMaterial("kasar", null, { rep: [4, 4] })` |
 | Pakai wajah dari faces-pack (mata/mulut/decal) | `packFaceMaterial` / `preloadFacePack` | `engine/hypermotion.js` + `assets/faces-pack/` | Lihat §2.2 (daftar + peringatan bagian putih) |
 | Pakai efek (asap, glow, cahaya, debu, ledakan) | builder efek | `engine/hypermotion.js` | `buildSoftSmoke()`, `buildGlow()`, `buildLightShaft()`, `buildDustMotes()`, `buildBlast()` |
 | Render demo (video MP4) | `render -c <komposisi>` | `compositions/*.html` | Lihat §2.6 (perintah render + aturan waktu) |
@@ -175,8 +175,8 @@ Demo: `demo-v6.mp4` (bola yang sama, tekstur berbeda — 3 shot × 4 bola).
 | `bercahaya` | special | `glow()`, intensity 2 | `intensity` |
 
 Cara pakai: `textureMaterial("glossy")` (default, warna demo `#d9a06a`)
-atau `textureMaterial("kasar", null, { rep: [4,4] })` (override kerapatan
-pola). `withTexturePreset("kasar", { rep: [4,4] })` = preset + override
+atau `textureMaterial("kasar", null, { rep: [4, 4] })` (override kerapatan
+pola). `withTexturePreset("kasar", { rep: [4, 4] })` = preset + override
 sebagai objek (seperti `withPreset` di forms). Untuk pola, warna dasar
 diabaikan (map yang bicara) kecuali `tint`; untuk `basah`, warna dasar juga
 diabaikan — warna air dari `params.color` (default `#2a86c8`), ubah lewat
@@ -287,12 +287,12 @@ karena lint melarang beberapa root).
 |---|---|---|
 | Post-processing (bloom / DOF / grade) | BELUM | Belum ada di engine (Fase 1). Gambar lebih datar tanpa rantai warna akhir (`PostProcess` = 0 di engine). |
 | VO / audio pipeline | BELUM | Belum ada pipeline VO di HyperMotion. (Rencana: VO diletakkan `offset` detik setelah film mulai, file audio di `assets/`.) |
-| Konstantinopel (film kedua) | BELUM | Film Konstantinopel belum dibuat. Rencana: narasi 92,48 dtk + 3 set (lihat §2.9). |
+| Konstantinopel (film kedua) | BELUM | Film Konstantinopel belum dibuat. Rencana: narasi 92.48 dtk + 3 set (lihat §2.9). |
 | HeightGround (terrain organik) | BELUM | Disebut di `references/gaya-visual.md` (bukit bergelombang, jalan berkelok) — tidak ada di engine (`HeightGround` = 0). |
 | GLTFLoader (model .glb/.gltf) | BELUM | Disebut di `references/gaya-visual.md` (boleh memuat model .glb/.gltf) — tidak ada di engine. |
 | FlameJet (semburan api) | BELUM | Disebut di `references/qa-dan-masalah.md` (semburan api) — tidak ada di engine (`FlameJet` = 0). |
 | Blink Army di stills | BELUM | Kedip Army tidak terlihat di stills (hanya di video). |
-| Render cepat (software GPU) | BELUM | ~1,75 menit per detik video (software GL). Iterasi via snapshot dulu. |
+| Render cepat (software GPU) | BELUM | ~1.75 menit per detik video (software GL). Iterasi via snapshot dulu. |
 | Ekspresi: malu, takut murni, jijik, bangga lebih, sedih lebih dalam, campuran (senyum sambil sedih) | BELUM | Keluarga level baru mudah ditambah (ikuti pola `EXPR_LEVELS`). |
 | Tekstur: normal map / bump untuk pola | BELUM | Pola saat ini hanya map warna (albedo); detail halus (pori/goresan) via normal map belum ada. |
 | Simulasi fisika (cair/kental/kenyal) | BELUM | Forms saat ini siklus skrip (stylized), bukan simulasi fisika nyata. |

@@ -124,7 +124,7 @@ CLI: `npx hyperframes`
 | 3 | Komposisi | Tulis `index.html` + `compositions/demo.html` | scene + caption + fade → proyek HyperFrames | ✅ |
 | 4 | Check | `npx hyperframes check --json` | proyek → laporan check | ✅ `ok = true`, **0 error** (lihat §6) |
 | 5 | Snapshot | `npx hyperframes snapshot --at 0.5,2.5,4.5` | proyek → 4 PNG + contact-sheet | ✅ visual terverifikasi (§6) |
-| 6 | Render | `HYPERFRAMES_RENDER_DETACHED=1 npx hyperframes render --quality draft --strict -o out/demo-draft.mp4` | proyek → MP4 | ✅ 4,6 MB, 6,0 dtk, 15 mnt 53 dtk |
+| 6 | Render | `HYPERFRAMES_RENDER_DETACHED=1 npx hyperframes render --quality draft --strict -o out/demo-draft.mp4` | proyek → MP4 | ✅ 4.6 MB, 6.0 dtk, 15 mnt 53 dtk |
 | 7 | Verifikasi video | `ffprobe` + `ffmpeg … select eq(n,15)+eq(n,75)+eq(n,135)` | MP4 → frame cek | ✅ 1080×1920, 30fps, 180 frame, frame = snapshot |
 
 ## 6. Hasil verifikasi (apa yang terbukti jalan)
@@ -229,7 +229,7 @@ prosedural** — murah di software GPU, tanpa rantai pasca-proses / bloom.
 |---|---|---|---|
 | Asap lembut | `buildSoftSmoke()` | Sprite billboard + tekstur puff (gradien radial + 16 gumpalan acak, bukan lingkaran sempurna); tiap puff naik + mengembang + memudar (`sin(πk)`), berputar pelan; mode `loop` (asap terus-menerus) atau sekali jalan; opsi `points` = posisi tiap puff (jejak) | Shot 1: asap tipis latar (loop); shot 3: jejak asap di busur bola meriam (10 titik, `stagger` 0,09 dtk) |
 | Kilau cahaya | `buildGlow()` + `glowTexture()` | Sprite additive (inti putih panas → halo → transparan), `fog: false`; opsi `pulse` (denyut sinus) | Kilatan moncong (di `buildBlast`), kilau emas (di `buildSparkles`) |
-| Berkas cahaya | `buildLightShaft()` | Kerucut `ShaderMaterial` additive, `DoubleSide`, `depthWrite: false`: alpha = `pow(\|dot(N,V)\|, 1.2)` (terang di tengah siluet) × `(0,3 + 0,7·vUv.y^1,4)` (terang di sumber, mendarat jadi kolam); + kolam cahaya (cakram additive di lantai, `poolY` 0,3 di atas batu) | Shot 1: 1 berkas ke bahu Fatih; shot 2: 2 berkas golden-hour menyilang kerumunan; shot 3: 1 berkas dari matahari rendah |
+| Berkas cahaya | `buildLightShaft()` | Kerucut `ShaderMaterial` additive, `DoubleSide`, `depthWrite: false`: alpha = `\|dot(N,V)\|` pangkat 1,2 (terang di tengah siluet) × `(0,3 + 0,7·vUv.y^1,4)` (terang di sumber, mendarat jadi kolam); + kolam cahaya (cakram additive di lantai, `poolY` 0,3 di atas batu) | Shot 1: 1 berkas ke bahu Fatih; shot 2: 2 berkas golden-hour menyilang kerumunan; shot 3: 1 berkas dari matahari rendah |
 | Debu beterbangan | `buildDustMotes()` | `THREE.Points` additive (tekstur glow, `sizeAttenuation`), posisi = basis + sinus (drift lambat, deterministik) | Semua shot (70/90/60 titik, warna ikut look) |
 | Kilatan + asap ledakan | `buildBlast()` (di-upgrade) | Asap kotak → sprite lembut (gerak sama, rupa jauh lebih hidup); + glow sprite moncong mengikuti amplop kilatan (`f = 1 − t/0,22`) | Shot 3 |
 | Debu benturan | `buildImpact()` (di-upgrade) | Debu kotak → sprite lembut; pecahan batu tetap kotak (memang padat) | Shot 3 |
