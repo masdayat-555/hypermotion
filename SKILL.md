@@ -194,7 +194,7 @@ samping (grazing, elevasi 10–15°). Kalau tekstur tidak kelihatan, cek dulu ar
 — jangan langsung menyalahkan teksturnya. Verifikasi tekstur = render dengan cahaya
 samping.
 
-**Cahaya & satu dunia (`motion_short` §1 R1/R7, §9):** variasi satu dunia yang sama datang dari pencahayaan
+**Cahaya & satu dunia (`motion_short` §1 R1/R7, HyperMotion §9):** variasi satu dunia yang sama datang dari pencahayaan
 (siang/senja/malam) — bukan dari lokasi baru. Satu set, tiga look, tiga suasana.
 
 ## 5. AVATAR & EKSPRESI
@@ -253,24 +253,13 @@ const bingung = exprPreset("confused");
 const kaget3 = exprAtLevel("surprise", 3); // = shockMed
 ```
 
-### 5.4 Transisi ekspresi jangan kaku — SATU sumber kebenaran
+### 5.4 Transisi ekspresi — implementasi HyperMotion (aturan kanonik: `motion_short` R12a)
 
-> Aturan ini (dulu "R12a" di skill editing) dilebur ke sini — implementasi dan aturan
-> adalah satu tempat yang sama. Jangan duplikasi di tempat lain.
-
-Ganti ekspresi karakter jangan mendadak (swap gambar mata/mulut) — itu terlihat
-kaku/robotik. **Tiga lapis supaya hidup** (`smoothExpr(T, seq, micros)` di
-`expressions/transitions.js`):
-
-1. **Kedip menutupi pergantian (blink mask).** Paruh pertama transisi menampilkan
-   ekspresi LAMA dengan mata tertutup, paruh kedua menampilkan ekspresi BARU. Mata
-   penonton tidak melihat "lompatan" gambar — yang terlihat hanya kedipan alami.
-2. **Kepala/badan bergerak halus.** Pitch/yaw kepala + condong badan di-lerp dengan
-   easeInOut sepanjang transisi — bukan lompat.
-3. **Micro-expression + gerak sekunder.** Event `[waktu, jenis, durasi]` yang menimpa
-   mata di atas keadaan saat ini: `blink` (kedip), `browRaise` (alis naik sesaat),
-   `glance` (mata melirik), `cheek` (pipi naik saat senyum), `wink` (kedip sebelah).
-   Pose lengan mengikuti petunjuk preset.
+Aturan 3 lapis transisi ekspresi (kedip menutupi pergantian, kepala/badan
+bergerak halus, micro-expression) tinggal di **`motion_short` R12a**
+(`~/workspace/custom-skills/motion_short/SKILL.md`) — jangan tulis ulang
+aturannya di sini. Di bawah ini hanya implementasi HyperMotion-nya
+(`smoothExpr(T, seq, micros)` di `expressions/transitions.js`):
 
 ```js
 import { smoothExpr } from "./expressions/transitions.js";
