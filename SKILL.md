@@ -46,6 +46,7 @@ mesin memangkas grammar.
 | Audit sebelum render (cek akal sehat) | §11 QA |
 | Yang belum bisa / batas | §12 Batas |
 | Cari aset yang ada | Lampiran A → `ASSET_MAP.md` |
+| Mau 2D, 3D, atau kombinasi (jalur + gaya) | `PETA-2D-3D.md` |
 | Bukti empiris (studi pasar) | Lampiran D Bank |
 | Menambah pelajaran baru ke skill ini | Lampiran E Berkontribusi |
 
