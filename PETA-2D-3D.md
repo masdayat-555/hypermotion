@@ -25,12 +25,12 @@ Spesifikasi tiap gaya: `~/workspace/projects/motion-craft/hyperframes/references
 
 | Rute | Skill / proyek | Pakai untuk | Perintah / catatan |
 |---|---|---|---|
-| motion-craft HyperFrames | `~/workspace/projects/motion-craft/hyperframes/` (pasang: `./install.sh` → `~/workspace/custom-skills/`) | Motion graphics 2D: 44 gaya, 100 storyboard (T001–T103), 19 pola kartu/grid/3D, kamera spline, 65+ SFX, 64 musik | Alur 5 langkah di `SKILL.md`: `plan-motion.mjs` → `scaffold-hyperframes.mjs` → `lint.mjs` + `npx hyperframes check --json` → `snapshot` → `render -c` → gate `inspect-motion.mjs --require-complete`. Pilot "Swiss Spotlight" (#12 + T040) terverifikasi. |
+| motion-craft HyperFrames | `~/workspace/projects/motion-craft/hyperframes/` (pasang: `./install.sh` → `~/workspace/custom-skills/`) | Motion graphics 2D: 44 gaya, 103 storyboard (T001–T103), 19 pola kartu/grid/3D, kamera spline, 65+ SFX, 64 musik | Alur 5 langkah di `SKILL.md` §5: `lint.mjs` + `npx hyperframes check --json` → `snapshot` → `render -c` + gate `node "<skill>/scripts/inspect-motion.mjs" --video out/v1.mp4 --geometry research/geometry.json --composition <id> --at <detik-dipisah-koma> --require-complete` → `evaluate-video.mjs` → serah. (Plan `plan-motion.mjs` + scaffold `scaffold-hyperframes.mjs` itu §1–§2, bukan §5.) Pilot "Swiss Spotlight" (#12 + T040) terverifikasi. |
 | oxframe (scene prosedural Rust) | `~/.local/bin/oxframe` (butuh `export PATH="$HOME/.cargo/bin:$PATH"`) | Scene 2D prosedural — render 2D tercepat di VM (12 dtk 1080×1920 ≈ 25 dtk) | `oxframe render --scene <scene> --out out/v1.mp4`. **Bukan** untuk komposisi HTML — tidak kenal flag `-c`. |
 | video_2d Route A | `~/workspace/custom-skills/video_2d/` | Video 2D dari kode, renderer Python lokal (default di VM) | `render_2d.py`. |
 | video_2d Route B | EffectCraft | Motion graphics polished / profesional | EffectCraft CLI/MCP. |
 | video_2d Route C | Blender | 2D flat JANGAN pakai Blender (Route A / EffectCraft lebih cepat) — Blender untuk 3D / SVG-extrude hero | Blender Python API. |
-| video_2d Route D | Lottie | Ikon / loader / stiker TANPA teks (teks tanpa glyph di-embed ditolak) | `rasterlottie`. Jangan `lottie-to-mp4` / `puppeteer-lottie`. |
+| video_2d Route D | Lottie | Ikon / loader / stiker TANPA teks (teks tanpa glyph di-embed ditolak) | `rasterlottie_cli`. Jangan `lottie-to-mp4` / `puppeteer-lottie`. |
 | video_2d Route E/F | FilmCraft / HyperFrames | Route F = HyperFrames (lihat motion-craft di atas) | — |
 | lyric_motion | `~/workspace/custom-skills/lyric_motion/` | Video lirik gaya IDE (lirik = kode yang diketik, kamera liar) — 2D | Proyek pilot: Bertaut (Nadin Amizah), golden moment 110.9–138.0 dtk. |
 | motion_short / motion_polish | `~/workspace/custom-skills/motion_short/`, `motion_polish/` | Grammar editing Shorts + polish 2D (bukan renderer) | Dipakai bersama rute 2D mana pun. |
@@ -42,7 +42,7 @@ ke Route F HyperFrames). Jangan render komposisi HTML pakai `oxframe render`.
 
 | Rute | Skill / proyek | Pakai untuk | Perintah / catatan |
 |---|---|---|---|
-| HyperMotion (dari RobMotion) | Repo ini — `engine/hypermotion.js` (Three.js 0.186.1 imperatif, ES module, tanpa React) | **3D beneran:** geometri, cahaya, kamera, avatar balok plastik ekspresif, set 3D sinematik, hard-cut per frasa VO, punch-in zoom, handheld jitter | `forms/` (cair/kental/kenyal/gemoy), `expressions/`, `textures/`, `films/`, `compositions/`. Kontrak: semua animasi fungsi murni dari waktu `t` (tanpa `Date.now`/random tanpa seed, PRNG `mulberry32`); builder kembalikan `{ group, update(t) }`. Render: `npx hyperframes snapshot --at 0.5,2.5,4.5` → `npx hyperframes render --quality draft --strict -o out/film.mp4`. Demo v1–v8 di `out/`. Batas: lihat `SKILL.md` §12. |
+| HyperMotion (dari RobMotion) | Repo ini — `engine/hypermotion.js` (Three.js 0.186.1 imperatif, ES module, tanpa React) | **3D beneran:** geometri, cahaya, kamera, avatar balok plastik ekspresif, set 3D sinematik, hard-cut per frasa VO, punch-in zoom, handheld jitter | `forms/` (cair/kental/kenyal/gemoy), `expressions/`, `textures/`, `films/`, `compositions/`. Kontrak: semua animasi fungsi murni dari waktu `t` (tanpa `Date.now`/random tanpa seed, PRNG `mulberry32`); builder kembalikan `{ group, update(t) }`. Render: `npx hyperframes snapshot --at 0.5,2.5,4.5` → `npx hyperframes render --quality draft --strict -o out/film.mp4`. Demo v1–v6 di `out/` (demo-draft = v1, lalu demo-v2..v6). Batas: lihat `SKILL.md` §12. |
 | Gaya 3D motion-craft | 4 gaya di §3 (tampilan 3D, render 2D — BUKAN geometri 3D) | Produk bervolume, teknologi futuristik, arsitektur/sistem | Dipakai lewat skill motion-craft seperti gaya lain (lihat §1). |
 | semi_3d | `~/workspace/custom-skills/semi_3d/` | Ilusi 3D dari aset 2D — **TANPA generate 3D, TANPA model 3D** (aturan Dayat, harga mati) | Rute terbukti ($0): (1) **utama — 2.5D multiplane HyperFrames Route F:** aset 2D dipisah layer FAR/MID/NEAR + parallax GSAP (PoC terbukti); (2) code-extrude: prop ditumpuk 5–8 lapis offset; (3) EffectCraft 3D (kamera DOF, lampu, bayangan, `.glb` — `ec-3d-showcase.mp4` terbukti); (4) Blender SVG→extrude→Cycles CPU hanya untuk prop hero sekali-jadi. **Dicoret:** image-to-3D AI, depth-map AI, video generatif. |
 | Blender (3D nyata) | video_2d Route C | 3D nyata bila HyperMotion belum bisa (Blender mencakup 3D lebih baik daripada Three.js, tanpa browser/WebGL) | Blender Python API; Grease Pencil native TIDAK jalan di VM ini. |
@@ -77,6 +77,14 @@ Arabesque) · 25 Koran Editorial · 26 Terminal CLI · 28 Glitch · 29 Neon Sign
 Engraving · 34 Rubber Hose 1930-an · 35 Manga · 36 Data Editorial · 38 Peta
 Transit · 39 HUD Game · 40 Siaran Olahraga · 41 Cat Air · 42 Krayon dan Pastel
 Minyak · 43 Motion Reel Editorial · 44 Apple-Inspired Interactive Motion.
+
+**Sumber klasifikasi:** klasifikasi 2D/3D di atas adalah penilaian dari isi tiap
+file gaya, bukan dari sumber independen: #07 memakai proyeksi isometrik
+(`x=(u−v)×cos(30°)`, `y=(u+v)×sin(30°)−z`); #08/#27/#37 bertajuk 3D (Clay 3D,
+Wireframe dan Low-Poly 3D, Inflatable 3D); #16 "tepi yang mengikuti volume";
+#19 "Kedalaman datang dari jumlah lapisan"; #23 menolak tampilan kartu 3D
+("tidak berbayang seperti kartu 3D"); #36 menolak perspektif 3D
+("Hilangkan perspektif 3D").
 
 **Jangan ketukar:** 19 pola **Card/Grid/3D** (`CARD-GRID-3D-PATTERNS.md`:
 Coverflow, Ferris Wheel, Cube Roll, Cylinder, Helix, Sphere, …) adalah pola

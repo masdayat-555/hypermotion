@@ -21,7 +21,7 @@ standar pasar, dipetik dari studi video yang terbukti) memerintah, **mesin Hyper
 (framework animasi 3D dari kode) melaksanakan. Jangan balik: jangan biarkan keterbatasan
 mesin memangkas grammar.
 
-- **Grammar** (§3, §11): aturan editing Shorts — bahan, planting/payoff, ritme, hook,
+- **Grammar** (`motion_short`, §11): aturan editing Shorts — bahan, planting/payoff, ritme, hook,
   teks kinetik, audio, retensi, audit pra-render. Dipetik dari studi video pasar
   (lihat Lampiran D).
 - **Mesin** (§4–§10): HyperMotion — engine Three.js imperatif, preset bentuk/ekspresi/
@@ -36,7 +36,7 @@ mesin memangkas grammar.
 |---|---|
 | Pintu masuk seluruh ekosistem video motion (skill induk) | Skill `motion` — `~/workspace/custom-skills/motion/SKILL.md` |
 | Mau mulai / proyek baru | §2 Quickstart |
-| Merencanakan video (bahan, cerita, hook) | §3.1–§3.4, §3.9 |
+| Merencanakan video (bahan, cerita, hook) | §3 → `motion_short` §1 R1–R2, R5–R8, R10; §5 R38–R43 |
 | Menulis shot / membangun film | §4 Film |
 | Karakter & ekspresi | §5 Avatar & Ekspresi |
 | Bentuk & material (cair/kental/kenyal/gemoy) | §6 Bentuk & Material |
@@ -73,7 +73,7 @@ dibangun di atas HyperFrames (tanpa React):
 - **Pola builder:** setiap builder mengembalikan `{ group, update(t) }` — deterministik,
   murni fungsi `t`.
 
-**Prinsip kerja skill ini:** grammar (§3) memutuskan APA yang dibuat; mesin (§4–§10)
+**Prinsip kerja skill ini:** grammar (`motion_short`) memutuskan APA yang dibuat; mesin (§4–§10)
 menentukan BAGAIMANA membuatnya. Kalau grammar menuntut sesuatu yang mesin belum bisa,
 catat sebagai batas (§12) — jangan diam-diam menurunkan standar grammar.
 
@@ -102,239 +102,38 @@ lambat (~2 menit per detik video). Jangan render penuh untuk mencoba-coba.
 
 ## 3. GRAMMAR EDITING — apa yang membuat video terasa standar pasar
 
-Grammar ini dipetik dari studi video yang sudah terbukti (angka terukur, lihat Lampiran D),
-bukan dari teori. Grammar memerintah; mesin melaksanakan.
+**Kanonik grammar ada di skill `motion_short`** — `~/workspace/custom-skills/motion_short/SKILL.md`.
+Skill ini TIDAK menduplikasi grammar; di bawah ini hanya peta + yang KHUSUS HyperMotion.
+Grammar memerintah; mesin melaksanakan. Bukti empiris grammar: Lampiran D.
 
-### 3.1 Bahan dulu, motion belakangan
+| Topik | Kanonik di `motion_short` |
+|---|---|
+| Bahan dulu, motion belakangan; satu dunia visual konsisten | §1 R1, R7 |
+| Planting & payoff; klimaks visual + resolusi simetris; struktur 3 babak | §1 R2, R5, R10; §2 R21 |
+| Ritme — jangan ada frame diam | §1 R6; §2 R18 |
+| Hook 3 detik pertama VISUAL, bukan janji | §1 R8; §5 R38 |
+| Teks kinetik & caption (termasuk dua-nada) | §1 R3; §1 R12 (uu) |
+| Kartu UI sebagai bukti | §1 R4 |
+| Audio — hierarki, musik, ducking, SFX, loudness | §4 R30–R37 |
+| Penjelasan divisualisasikan, dan PERSISTEN | §1 R9 |
+| Resep format: Short 40–50 dtk | §5 R38–R43 |
+| Grammar cut — cut, ritme, continuity | §2 R14–R22 |
 
-Motion bagus di atas bahan yang sedikit tetap kelihatan kosong. **Sebelum menulis kode
-animasi, buat inventaris aset per film** (karakter + varian ekspresi, latar/lokasi,
-properti, kartu UI/bukti, efek) dan hitung: target minimal **~50 elemen berbeda untuk
-video ~2 menit** (referensi: ~70–85 elemen dalam 159 dtk, ~35–45 cut, teks kinetik
-berganti tiap ~1 dtk). Aset boleh dipakai ulang — kekayaan datang dari **SATU dunia
-visual yang konsisten** (lokasi sama, pencahayaan siang/senja/malam berbeda), bukan lokasi
-baru tiap shot.
+**Khusus HyperMotion (tidak ada di `motion_short`):**
 
-**Pengecualian format "cara kerja":** SATU diagram/model kelas atas + kamera kontinu
-(push-in/dive/orbit/tracking, 1 hard cut dalam 29 dtk) bisa menggantikan banyak aset —
-bahan = kedalaman eksploitasi satu objek, bukan hanya jumlah. Tapi format itu tanpa
-planting/payoff/klimaks kuat — kalahkan dengan menambahkannya, jangan meniru mentah-mentah.
-
-Bedakan dua inventaris: **inventaris per film** (aturan ini — apa yang ada di video ini)
-vs **inventaris sistem** (`ASSET_MAP.md` — apa yang ada di framework). Keduanya perlu.
-
-### 3.2 Planting & payoff, klimaks visual, struktur 3 babak
-
-- **Planting & payoff:** tanam petunjuk visual SEBELUM dijelaskan — detail latar yang
-  nantinya jadi bukti klimaks. Penonton harus bisa "menebak" sebelum jawaban dibuka.
-  Tanpa planting, klimaks terasa datang tiba-tiba.
-- **Klimaks harus VISUAL + resolusi simetris:** pembuktian lewat SATU gambar yang
-  menyelesaikan konflik, bukan argumen panjang. Penutup simetris dengan pembuka: masalah
-  yang sama dibuka dan ditutup (angka awal vs akhir berubah).
-- **Struktur 3 babak (storytime):** tuduhan/konflik → penderitaan/isolasi → investigasi +
-  pembalikan → resolusi. Tiap babak punya "bukti" visualnya sendiri. Untuk Shorts
-  pengetahuan, struktur "3 fakta" tetap, dengan planting/payoff/klimaks diterapkan per fakta.
-- **Struktur = janji → ketegangan → payoff:** hook = janji (0–3 dtk, spill fakta);
-  badan = ketegangan yang naik; twist di ~70% durasi; penutup = payoff, bukan rangkuman
-  panjang.
-
-### 3.3 Ritme — jangan ada frame diam
-
-Cut tiap ~4 dtk + teks kinetik tiap ~1 dtk + selalu ada elemen yang bergerak/berkedip.
-Mata penonton tidak boleh diberi frame diam lebih dari 1–2 detik. **Yang wajib adalah
-tidak ada frame diam >1–2 dtk — bukan jumlah cutnya.** Perubahan pose/ekspresi/skala shot
-tiap ~1 dtk adalah cara lain yang sah (bukti: 0–15 dtk tanpa cut sama sekali, tapi pose
-berubah tiap ~1 dtk + squash-stretch, tidak ada frame diam). **Audit ritme harus mengukur
-PERUBAHAN VISUAL per detik, bukan hanya menghitung cut** (lihat §11, cek retensi).
-
-**Mesin ritme HyperMotion** (apa yang bisa menggerakkan frame): pergantian pose
-(`idle`/`cheer`/`think`/…), pergantian ekspresi (§5), kedip (`blinkOn`), punch-in kamera,
-gerak kamera, teks kinetik, efek (asap/debu/kilau). Kalau tidak ada yang bergerak,
-tambahkan salah satunya — jangan biarkan frame diam.
-
-**Jeda hitam / dip-to-black butuh jembatan audio:** kalau pakai dip-to-black, jangan
-matikan audio bersamaan — musik/SFX harus menjembatani, kalau tidak jedanya terasa mati.
-
-### 3.4 Hook 3 detik pertama VISUAL, bukan janji
-
-Konfliknya **terlihat di frame pertama**, bukan diceritakan. Pola potongan 0–3 dtk:
-- **0,0–0,3 dtk:** frame pertama = konflik/fakta TERLIHAT + musik 100% + SATU SFX
-  riser/whoosh; kata pertama VO masuk paling lambat di 0,3 dtk (dead air di awal =
-  kebocoran retensi #1). Jangan ada fade-in lambat, logo, atau intro.
-- **0,3–1,0 dtk:** punch-in visual — subjek SUDAH close-up (CU/MS, 60–70% lebar frame)
-  atau zoom-in cepat; teks kinetik kata pertama di 0,5 dtk.
-- **1,0–3,0 dtk:** kalimat hook VO selesai (fakta paling mengejutkan di-spill, bukan
-  janji); cut pertama di ~2–3 dtk (ganti ukuran shot/sudut).
-- **Yang TIDAK BOLEH di 0–3 dtk:** sapaan ("Halo guys"), logo channel, musik tanpa gambar
-  konflik, VO scene-setting tanpa fakta.
-
-### 3.5 Teks kinetik & caption
-
-**Default (aman tayang):** sans-serif tebal, **putih + outline hitam tebal**, huruf kecil,
-**2–4 kata per kemunculan, tengah-bawah**. Fungsinya penekanan kata kunci (BUKAN transkrip
-penuh) — video tetap bisa diikuti dalam keadaan mute. Kata/frasa berganti mengikuti VO,
-tiap ~1 dtk.
-
-**Gaya asli HyperMotion (alternatif):** caption satu kata, **kuning `#ffd21f` + stroke
-gelap**, di **69% tinggi frame**, pop 0,12 dtk di tiap awal kata. Ini gaya asli film demo
-HyperMotion — boleh dipakai, tapi perhatikan: posisi 69% memicu warning safe-zone
-(caption bisa tertutup UI aplikasi di tepi bawah). Default tetap putih tengah-bawah
-kecuali kamu sengaja memakai gaya asli.
-
-**Pengecualian ekstrem:** rekap 100% visual + musik tanpa VO dan tanpa caption BISA viral
-— syaratnya IP yang sudah dikenal penonton + musik memikul seluruh emosi + tiap beat
-terbaca tanpa kata. Untuk Shorts pengetahuan umum (bukan IP terkenal) JANGAN tiru — tanpa
-VO fakta tidak tersampaikan.
-
-**Dua-nada (teks muncul sebelum kata):** teks kinetik yang tampil SEBELUM kata diucapkan
-WAJIB dalam keadaan redup (preview) — abu-abu/redup = "belum", penuh = "sudah diucapkan".
-Jangan biarkan kata menyala penuh sebelum diucapkan (lihat §11 cek (uu)).
-
-### 3.6 Kartu UI sebagai bukti
-
-Daftar, chat, layar pembayaran, struk, pengumuman — tampilkan sebagai **kartu layar
-penuh**. Murah dibuat, sangat meyakinkan: membuat cerita terasa seperti kejadian nyata
-(format "screenshot story"). **Setiap babak harus punya minimal satu kartu bukti.**
-
-Di HyperMotion, kartu dibuat sebagai klip DOM `.clip` di komposisi (pola yang sama dengan
-caption) — bukan objek 3D.
-
-### 3.7 Audio — hierarki, musik, ducking, SFX, loudness
-
-> **Status di HyperMotion:** grammar audio di sini lengkap; **pipeline VO/audio di
-> HyperMotion belum di-port** (demo tanpa suara). Aturan di bawah berlaku untuk mix final
-> video — alatnya (DAW / FFmpeg / tool loudness apa pun) pilihanmu.
-
-- **Hierarki suara (tidak boleh dibalik):** (1) VO, (2) SFX yang membawa informasi,
-  (3) musik, (4) ambience/room tone. Kalau dua lapis berebut frekuensi yang sama, yang
-  kalah DITURUNKAN — jangan pernah menaikkan VO sampai clipping. Tes telinga: speaker HP
-  volume sedang — kalau satu kata VO saja tidak jelas, musik masih terlalu keras.
-- **Memilih musik (4 saringan, urut):** (1) lisensi — hanya stok bebas lisensi yang
-  terverifikasi; jangan lagu trending berhak cipta. (2) tempo = mood: Shorts pengetahuan
-  40–50 dtk → 100–130 BPM; edukasi anak → 80–100 BPM, beat jelas. (3) aransemen:
-  instrumental TANPA melodi vokal/lead menonjol di 1–4 kHz (daerah konsonan VO).
-  (4) struktur: ada intro tenang (untuk hook 0–3 dtk) + minimal satu "drop"/puncak untuk
-  klimaks visual. **Satu lagu per video.**
-- **Memotong musik di ketukan:** semua titik potong musik HARUS jatuh di kelipatan beat
-  (1 beat = 60/BPM detik; idealnya di awal bar/downbeat). Kalau durasi video tidak
-  kelipatan bar, potong musik LEBIH PANJANG lalu fade out 2 dtk.
-- **Ducking:** musik turun di bawah VO — level statis musik ~15–25 dB di bawah VO;
-  saat VO bicara, musik turun TAMBAHAN 6–10 dB; saat jeda VO (>0,5 dtk), musik naik
-  kembali ke level statis (bukan 100% — 100% hanya 0,5 dtk pertama hook dan outro).
-  Parameter dinamis: attack 10–30 ms, release 300–600 ms (terlalu cepat = "memompa"),
-  ratio 3:1–6:1. Potong musik 2–4 dB di 2–3 kHz (Q lebar) — jangan EQ VO untuk
-  mengalahkan musik.
-- **SFX — hanya 4 momen, maks 5–7 per Shorts 40–50 dtk:** (1) hook 0–3 dtk: SATU SFX
-  pembuka (riser/whoosh); (2) punchline/angka kunci: SFX pendek TEPAT di kata
-  angka/fakta; (3) transisi babak: whoosh di cut antar babak; (4) aksi di layar yang
-  butuh bunyi. Di luar 4 momen: JANGAN tambah SFX. Puncak SFX ≤ puncak VO. Setiap SFX
-  harus bisa dijawab "momen apa yang diperkuatnya" — kalau jawabannya "biar ramai",
-  hapus. **Dilarang: sorakan/tepuk tangan di akhir video** — akhiri dengan VO/musik
-  fade-out saja.
-- **Transisi audio:** fade in musik 0,3–0,5 dtk (kecuali hook butuh gebrakan 0 dtk);
-  fade out 2 dtk di akhir. **J-cut:** audio babak berikut masuk 0,3–1,5 dtk SEBELUM
-  gambar berganti — pakai di setiap pergantian babak. **L-cut:** audio babak lama lanjut
-  0,3–1,5 dtk SETELAH gambar berganti (default untuk VO — VO jalan terus, gambar boleh
-  ganti kapan saja). Jangan pernah memotong gambar DAN audio di frame yang sama persis
-  (terasa "patah") — kecuali smash cut yang disengaja. Jangan biarkan "lubang sunyi"
-  (0 absolut) di tengah video.
-- **Loudness:** target final **−14 LUFS ±1, TP ≤ −1 dBTP** (standar platform). Rantai:
-  VO mentah → gain ke −16 LUFS (tahap antara, headroom mix) → mix → loudnorm two-pass
-  ke −14 LUFS, TP −1,5, LRA 11.
-- **Cek audio pra-publish (2 menit, setelah render final):** (1) loudness final −14 ±1,
-  TP ≤ −1 — gagal = normalisasi ulang. (2) Tidak ada detik hening (garis datar >0,5 dtk
-  hanya bila jeda dramatis yang disengaja + dijembatani musik). (3) Uji HP: semua kata
-  VO jelas? (4) Uji 3 dtk pertama tanpa suara — hook VISUAL tetap terbaca?
-  (5) 0,3 dtk pertama tanpa "letupan", 2 dtk terakhir musik fade-out mulus, tidak ada
-  applause setelah kata terakhir. (6) SFX dihitung: ≤7, masing-masing punya momen.
-  (7) J/L-cut ada: minimal 1 di tiap pergantian babak.
-
-### 3.8 Penjelasan divisualisasikan, bukan didikte — dan PERSISTEN
-
-Cara kerja sesuatu dijelaskan **sambil kamera bergerak melintasi bendanya yang
-sesungguhnya** — penonton "melihat" penjelasannya. **Visual penjelasan jangan hilang
-saat masih diperlukan:** ilustrasi/animasi penjelas (balapan, slider, diagram) harus
-PERSISTEN selama VO masih membahas topiknya; kalau animasinya lebih pendek dari cue,
-freeze frame akhir / loop / jadikan inset sampai cue selesai. Boleh fullscreen. **Jangan
-potong ke shot lain di tengah penjelasan.**
-
-### 3.9 Resep format: Short 40–50 dtk
-
-Pendalaman dari §3.2–§3.4 dan §3.10 untuk format 40–50 dtk (VO narasi + teks kinetik +
-musik + SFX, 3 fakta/babak). Bukan aturan baru — ini resep operasional yang merujuk ke
-aturan dasar.
-
-- **Pattern interrupt (jadwal):** teks kinetik = interrupt kecil, tiap ~1 dtk (denyut
-  dasar, jangan pernah berhenti). Interrupt SEDANG tiap 3–4 dtk: cut (ganti ukuran
-  shot/sudut/posisi) ATAU perubahan pose/ekspresi/skala. ASL target: 2,5–4 dtk.
-  Interrupt BESAR tiap 10–15 dtk (pergantian babak/fakta): ganti SEMUA — ukuran shot +
-  sudut + lokasi/latar + musik naik (drop) + SFX transisi + J-cut audio. Total cut
-  untuk 45 dtk: ~11–15 cut + 2 interrupt besar. <8 cut = terlalu lambat (swipe);
-  >20 cut = terlalu gaduh (fakta tidak sempat terserap).
-- **Menahan shot panjang — hanya 3 momen (5–8 dtk, tanpa cut):** (1) Penjelasan yang
-  butuh dilihat (§3.8) — diagram/animasi penjelas PERSISTEN. (2) Klimaks visual (§3.2)
-  — SATU gambar pembuktian ditahan 3–5 dtk. (3) Momen emosi — reaksi wajah (CU/ECU)
-  ditahan 2–4 dtk setelah kalimat emosional. Di luar 3 momen: shot >5 dtk tanpa
-  perubahan visual = pelanggaran §3.3. Rumus: 80% shot pendek (2–4 dtk) + 20% shot
-  panjang (5–8 dtk, hanya di 3 momen ini).
-- **Perangkap swipe (5):** (1) "Lembah" detik 4–8: hook selesai, fakta pertama belum
-  panas — obat: fakta pertama = yang ke-2 paling mengejutkan, interrupt besar pertama
-  datang LEBIH AWAL (±8–10 dtk). (2) VO tanpa visual baru: VO 5 dtk di atas gambar yang
-  sama = swipe — obat: tiap kalimat VO = minimal 1 perubahan visual. (3) Audio mati
-  sesaat: detik hening = penonton mengira video selesai — obat: cek RMS/detik + jembatan
-  audio. (4) Twist terlalu akhir: twist di ~70%, BUKAN di detik 44 dari 45 — struktur
-  45 dtk: hook 0–3, fakta 1 (3–15), fakta 2 (15–28), twist ~30 (±70%), fakta 3/payoff
-  (30–42), penutup 1 kalimat kutipan (42–45). (5) Penutup mengulang: penutup = 1 kalimat
-  kutipan + musik fade-out, BUKAN rangkuman 3 fakta + ajakan subscribe panjang (ajakan
-  subscribe = 1 kalimat, maks 3 dtk).
-- **Ritme audio = ritme visual — sinkronisasi 3 lapis:** cut jatuh DI ATAS beat musik +
-  SFX punchline jatuh DI ATAS kata kunci VO + teks kinetik berganti MENGIKUTI VO. Tiga
-  lapisan harus SATU ritme. Cek (30 dtk): tonton dengan SUARA SAJA (layar mati) — apakah
-  ritmenya terasa? Lalu tonton TANPA SUARA (mute) — apakah ritme visualnya terasa? Kalau
-  salah satu datar, lapisan itu yang diperbaiki — jangan tambah elemen baru.
-- **Metrik cek retensi (sebelum publish):** freeze test per shot (§11) — apakah 1 frame
-  itu saja sudah bercerita? Uji 3 detik: tonton hanya 0–3 dtk — apakah penonton baru mau
-  lanjut? Kalau ragu, hook diganti, bukan "diperbaiki sedikit". Uji swipe: di detik
-  berapa jempol gatal untuk swipe? Detik itu = tempat interrupt besar HARUS dipasang.
-  Hitung perubahan visual per detik: total perubahan (cut + ganti teks + ganti
-  pose/ekspresi + gerak kamera) ÷ durasi ≥ 1 perubahan/detik rata-rata.
-
-### 3.10 Grammar cut — cut, ritme, continuity
-
-- **Cut adalah default; transisi adalah pengecualian.** Hard cut (potong langsung) =
-  bahasa normal video. Transisi (dissolve/wipe/dll.) hanya untuk menandai lompatan
-  waktu, pergantian babak, atau flashback — bukan hiasan tiap cut.
-- **Jenis cut dan kapan dipakai:** (a) **Jump cut** — potong di tengah shot yang sama,
-  pasangkan punch-in 105–115%. (b) **Match on action** — potong di tengah gerakan.
-  (c) **Cutaway/insert** — potong sebentar ke detail/bukti lalu kembali (kartu UI §3.6
-  adalah cutaway). (d) **Smash cut** — potong mendadak ke kontras total, untuk
-  punchline/twist. (e) **Cross-cut** — bolak-balik dua adegan paralel. (f) **J-cut** —
-  audio shot berikut masuk DULU 0,3–1,5 dtk. (g) **L-cut** — audio shot lama berlanjut
-  0,3–1,5 dtk setelah gambar berganti. J/L-cut = cara termurah membuat edit terasa
-  profesional; pakai di tiap pergantian babak.
-- **Aturan 180° (garis aksi):** bayangkan garis lurus antara dua subjek yang
-  berinteraksi (atau arah gerak subjek). Kamera harus tetap di SATU sisi garis itu —
-  kalau melompat ke sisi lain, arah hadap/gerak penonton terbalik dan membingungkan.
-- **Ubah ≥2 hal di tiap cut, atau ubah sudut ≥30°.** Cut yang hanya mengubah satu hal
-  (mis. zoom sedikit tanpa ganti sudut) terasa seperti glitch, bukan potongan.
-- **Pacing = panjang shot rata-rata (ASL) + variasi.** Shorts cepat: ASL 0,8–2 dtk
-  (potong tiap 1–2 dtk di adegan aksi/daftar). Storytime: ASL ~4 dtk. Variasi penting:
-  shot pendek beruntun lalu satu shot panjang di momen yang tepat (§3.9) — ASL yang
-  datar (semua shot sama panjang) terasa monoton walau cepat.
-- **Murch Rule of Six — urutan prioritas saat memilih titik cut:** (1) Emosi 51% — cut
-  yang paling jujur terhadap emosi momen itu; (2) Cerita 23% — cut yang memajukan cerita;
-  (3) Ritme 10%; (4) Eye-trace 7%; (5) Bidang 2D 5%; (6) Ruang 3D 4%. Emosi dan cerita
-  mengalahkan teknis — cut yang "benar" secara teknis tapi membunuh emosi adalah cut
-  yang salah.
-- **Eye-trace: jaga mata penonton di satu tempat.** Saat cut, letakkan focal point shot
-  berikut di posisi yang DEKAT dengan focal point shot sebelumnya — mata penonton tidak
-  perlu melompat jauh. Kalau focal point melompat ke sudut berlawanan, penonton
-  kehilangan jejak.
-- **Continuity checklist sebelum render final (versi ringkas — lengkapnya §11):**
-  (a) arah cahaya sama antar shot; (b) arah hadap/gerak konsisten (aturan 180°);
-  (c) posisi properti tidak melompat tanpa sebab; (d) warna/grade tidak lompat;
-  (e) VO tidak terpotong di tengah kata; (f) musik tidak berhenti mendadak di cut
-  (potong musik di ketukan, bukan di tengah bar).
+- **Gaya caption asli HyperMotion (alternatif):** satu kata, kuning `#ffd21f` + stroke
+  gelap, di 69% tinggi frame, pop 0,12 dtk di tiap awal kata. Default tetap putih
+  tengah-bawah (`motion_short` §1 R3) kecuali sengaja memakai gaya asli — perhatikan:
+  posisi 69% memicu warning safe-zone (§10.1).
+- **Mesin ritme HyperMotion** (apa yang bisa menggerakkan frame): pergantian pose
+  (`idle`/`cheer`/`think`/…), pergantian ekspresi (§5), kedip (`blinkOn`), punch-in
+  kamera, gerak kamera, teks kinetik, efek (asap/debu/kilau). Kalau tidak ada yang
+  bergerak, tambahkan salah satunya — jangan biarkan frame diam.
+- **Kartu UI** dibuat sebagai klip DOM `.clip` di komposisi (pola yang sama dengan
+  caption) — bukan objek 3D.
+- **Audio:** grammar audio lengkap di `motion_short` §4, tapi **pipeline VO/audio di
+  HyperMotion belum di-port** (demo tanpa suara) — aturan berlaku untuk mix final,
+  alatnya pilihanmu (lihat §12).
 
 ## 4. FILM — ShotDef, kamera, caption, look & cahaya
 
@@ -362,8 +161,8 @@ supaya tiap ekspresi sempat terbaca.
 
 ### 4.3 Caption
 
-Caption = satu kata/kata kunci tersinkron audio (lihat §3.5 untuk gaya default vs gaya
-asli). Caption dibuat sebagai klip DOM `.clip` di komposisi, pop 0,12 dtk di tiap awal
+Caption = satu kata/kata kunci tersinkron audio (lihat §3 untuk gaya default vs gaya
+asli HyperMotion). Caption dibuat sebagai klip DOM `.clip` di komposisi, pop 0,12 dtk di tiap awal
 kata, fade hitam 0,15 dtk awal + 0,6 dtk akhir. **Caption tidak boleh menutupi wajah
 atau objek kunci** — dan tidak boleh menutupi teks bukti (poster/papan/sign) di shot
 (lihat §11 cek (d) dan (gg)).
@@ -395,7 +194,7 @@ samping (grazing, elevasi 10–15°). Kalau tekstur tidak kelihatan, cek dulu ar
 — jangan langsung menyalahkan teksturnya. Verifikasi tekstur = render dengan cahaya
 samping.
 
-**Cahaya & satu dunia (§3.1, §9):** variasi satu dunia yang sama datang dari pencahayaan
+**Cahaya & satu dunia (`motion_short` §1 R1/R7, §9):** variasi satu dunia yang sama datang dari pencahayaan
 (siang/senja/malam) — bukan dari lokasi baru. Satu set, tiga look, tiga suasana.
 
 ## 5. AVATAR & EKSPRESI
@@ -601,7 +400,7 @@ Builder dunia di engine: `buildGround`, `buildHouse`, `buildTower`, `buildTree`,
 `buildMinaret`, `buildCannon`, `buildBook`, `buildShelf`, `buildFlag`, `buildCarpet`,
 `buildAvatar`, `buildArmy`, `buildChain`.
 
-**Aturan (§3.1): satu dunia visual konsisten.** Lokasi yang sama dipakai ulang di
+**Aturan (`motion_short` §1 R1/R7): satu dunia visual konsisten.** Lokasi yang sama dipakai ulang di
 puluhan shot; variasi datang dari pencahayaan (siang/senja/malam), sudut (wide →
 medium → close-up → insert), ekspresi, dan properti — bukan dari lokasi baru yang mahal.
 Satu set + tiga look = tiga suasana. Kalau inventaris per film di bawah target, tambah
@@ -613,7 +412,7 @@ varian (ekspresi, sudut, properti, kartu UI) — jangan tambah lokasi baru.
 
 1. **`check --json`** — gate: harus `ok=true`, 0 error. Perbaiki setiap error, timbang
    setiap warning. (Warning yang diketahui: caption di 69% memicu `outside_safe_zone`
-   — lihat §3.5; `KHR_parallel_shader_compile` tidak didukung software GPU — tidak
+   — lihat §3 (gaya asli HyperMotion); `KHR_parallel_shader_compile` tidak didukung software GPU — tidak
    berbahaya.)
 2. **Snapshot, DILIHAT** — `snapshot --at <waktu>` di tiap shot/beat penting. Lihat
    frame PNG-nya langsung (bukan cuma "render berhasil"). Snapshot adalah cara iterasi
@@ -712,7 +511,7 @@ tetap — rujukan silang di skill ini dan di Bank (Lampiran D) memakai huruf ini
 | (rr) Kontras teks display utama diukur dari piksel | Lapis caption UTAMA (bar judul/teks kinetik) wajib kontras terukur dari piksel frame render: minimal 3:1 untuk teks besar tebal, 4,5:1 untuk teks kecil; bila teks memakai outline/shadow tebal, yang diukur adalah kontras efektif glyph terhadap latar. Jangan andalkan "hurufnya besar jadi terbaca". |
 | (ss) Lateralitas | Kalau VO bilang "kidal"/"tangan kiri"/"sisi kiri", tangan yang MELAKUKAN gestur/aksi utama di frame harus tangan kiri (dan sebaliknya). |
 | (tt) Elemen foreground besar harus bisa dinamai dalam 1 dtk | Gumpalan/blok foreground yang bentuknya tidak terbaca dan tidak pernah terungkap sebelum cut = void berdekorasi, bukan lapis kedalaman. Uji: freeze 1 frame — kalau penonton tidak bisa menjawab "ini apa?" dalam 1 dtk, buang atau beri bentuk terbaca. |
-| (uu) Karaoke highlight tidak boleh mendahului suara | Highlight tiap kata harus menyala SAAT kata diucapkan: durasi highlight harus diturunkan dari start/end kata ABSOLUT (termasuk jeda antar-kata), BUKAN dari durasi kata saja. Cek: di awal kata terakhir tiap cue, kata itu HARUS masih putih (toleransi ≤0,15 dtk); di tengah cue, kata yang menyala = kata yang sedang diucapkan (toleransi ±1 kata). Teks yang tampil SEBELUM kata diucapkan WAJIB redup (preview) — lihat §3.5 dua-nada. |
+| (uu) Karaoke highlight tidak boleh mendahului suara | Highlight tiap kata harus menyala SAAT kata diucapkan: durasi highlight harus diturunkan dari start/end kata ABSOLUT (termasuk jeda antar-kata), BUKAN dari durasi kata saja. Cek: di awal kata terakhir tiap cue, kata itu HARUS masih putih (toleransi ≤0,15 dtk); di tengah cue, kata yang menyala = kata yang sedang diucapkan (toleransi ±1 kata). Teks yang tampil SEBELUM kata diucapkan WAJIB redup (preview) — lihat §3 (dua-nada, `motion_short` §1 R12). |
 | (vv) Diagram bernomor wajib punya legenda + nomor tidak boleh terpotong crop | Kalau diagram menampilkan marker bernomor, tiap nomor HARUS dijelaskan (legenda di layar atau VO menyebut artinya); saat crop diagram, cek SEMUA nomor sumber masih tampil. |
 | (ww) Subjek utama harus terbaca dari gambarnya sendiri | Freeze 1 frame, tutup kartu + matikan VO — kalau tidak bisa menjawab "ini apa/siapa?" dalam 1 detik, ganti trim/crop/shot. WAJIB untuk tiap shot yang di-crop dari footage lanskap ke 9:16 atau di-zoom ketat. |
 | (xx) Teks/angka diegetik jangan pseudo-teks | Rambu, papan, label, layar, dokumen, atau alat ukur yang digambar/ditampilkan UNTUK DIBACA harus berisi tulisan/angka beneran yang cocok dengan klaim VO; coretan/garis acak = penonton merasa dibohongi. |
@@ -729,7 +528,7 @@ foto — aturan foto lengkap tidak termasuk di skill ini karena skill ini tentan
   datar dari aslinya. Kompensasi parsial: kilau additive sebagai bloom palsu, berkas
   cahaya volumetrik palsu, kolam cahaya. Bloom/DOF/grade sungguhan tetap belum ada.
 - **Pipeline VO/audio:** belum ada di HyperMotion. Demo tanpa suara. Grammar audio
-  (§3.7) berlaku untuk mix final; alatnya pilihanmu.
+  (`motion_short` §4 R30–R37) berlaku untuk mix final; alatnya pilihanmu.
 - **Simulasi fisika:** forms adalah siklus skrip stylized, bukan simulasi (cair bukan
   CFD, kental bukan viskositas nyata, kenyal bukan pegas, gemoy bukan soft-body).
 - **Render lambat:** ~2 menit per detik video di software GPU. Iterasi via snapshot.
@@ -802,7 +601,7 @@ mengembalikan `{ group, update(t) }`.
 ## Lampiran D. Bank — studi pasar (bukti empiris di balik grammar)
 
 Tiap entri: sumber (judul + channel + angka), apa yang diukur, pelajaran (1–2 kalimat).
-Aturan di §3 dan §11 lahir dari studi-studi ini. Tanpa bukti ini, aturan jadi klaim
+Aturan grammar (`motion_short`) dan §11 lahir dari studi-studi ini. Tanpa bukti ini, aturan jadi klaim
 tanpa dasar.
 
 | # | Studi (channel — judul) | Angka kunci | Pelajaran utama |
@@ -824,13 +623,13 @@ tanpa dasar.
 | 15 | AsapSCIENCE — "5 signs you're smarter than average" | 40,6 dtk, 14 jt views; 5 hard cut; NOL caption kata-per-kata; VO ~212 wpm | Pelajaran + cacat → cek (qq)(rr)(ss) |
 | 16 | Metaforest — "Seberapa Besar Koloni Semut Bisa Membangun Sarang?" | 49 dtk, 2,7 jt views; 53 temuan bernomor + 14 cacat | Formula "Jangkar Viral" (gambar viral familiar + VO menamai ingatan → pivot "Namun" ke kasus nyata); dip-to-black ~1,5–2 dtk sebagai jeda babak |
 | 17 | Kok Bisa? — "Gimana Cara Biar Matematika Gak 'Serem'?" | 114 dtk, 405 rb views; hybrid talking-head + animasi 2D; ~100 kemunculan teks kinetik | Hook kuis eskalasi; kuis tanpa jawaban sebagai umpan komentar/loop; sitasi penelitian tampil di layar; diagram game-level sebagai payoff metafora |
-| 18 | SomeThingElseYT — "Morning Coffee" | 26,5 dtk, 3,1 jt views; 1 lokasi + 1 karakter + 1 prop; 0 cut di 0–15 dtk | Color ramp sebagai payoff; eskalasi semua parameter serentak ke klimaks; ritme dari pose, bukan hanya cut (rafinasi §3.3) |
+| 18 | SomeThingElseYT — "Morning Coffee" | 26,5 dtk, 3,1 jt views; 1 lokasi + 1 karakter + 1 prop; 0 cut di 0–15 dtk | Color ramp sebagai payoff; eskalasi semua parameter serentak ke klimaks; ritme dari pose, bukan hanya cut (rafinasi `motion_short` §1 R6) |
 | 19 | MinuteEarth — "Why Don't Birds Cause MORE Crashes?" | 2:42, 441 rb views; lanskap 16:9 sebagai Short; ±12–14 set-up | Kata bab RAKSASA sebagai latar panggung — penonton selalu tahu babnya, murah, tiru |
 | 20 | Veritasium — "Can you swim in shade balls?" | 2:28, 64,6 jt views; RECUT dari video panjang; 102 hard cut (≈1 cut/1,44 dtk); VO ~125 wpm + 3 jeda tanpa VO total ~47 dtk (32% durasi) | Jeda tanpa VO bisa 32% durasi asal diisi musik + progres visual |
 | 21 | JaidenAnimations — "A fan stopped me in public" | 57,6 dtk, 28,2 jt views; like rate 8,65% (TERTINGGI); ~20 hard cut; VO ~246 wpm | Ritme dari pose/ekspresi, bukan cut; VO sangat cepat tetap laku bila visual mengikuti |
 | 22 | Domics — "Nguyen" | 38 dtk, 1 jt views; 4 hard cut; VO ~185 wpm; teks kinetik bakar di ATAS | Teks kinetik dua-nada — chunk muncul ~0,5 dtk sebelum kata dalam keadaan ABU-ABU, tiap kata menghitam saat diucapkan |
 | 23 | Haminations — "Can I pet that dog?" | 13,9 dtk, 55,9 jt views; ~4–6 hard cut; NOL hening ≥0,3 dtk; ~20 kemunculan caption/14 dtk | Kode warna caption; caption bakar adalah ground truth, bukan transkrip otomatis |
-| 24 | Cas van de Pol — "The Ultimate 'The Lion King' Recap Cartoon" | 120 dtk, 67,9 jt views; ≈27 setup, 20 hard cut; NOL narasi + NOL caption | Rekap 100% visual + musik tanpa VO bisa 67,8 jt views — ujung ekstrem pengecualian §3.5 (syarat: IP dikenal + musik memikul emosi + tiap beat terbaca tanpa kata); black gap 3,13 dtk tidak terasa mati karena tepuk tangan menjembatani |
+| 24 | Cas van de Pol — "The Ultimate 'The Lion King' Recap Cartoon" | 120 dtk, 67,9 jt views; ≈27 setup, 20 hard cut; NOL narasi + NOL caption | Rekap 100% visual + musik tanpa VO bisa 67,8 jt views — ujung ekstrem pengecualian `motion_short` §1 R3 (syarat: IP dikenal + musik memikul emosi + tiap beat terbaca tanpa kata); black gap 3,13 dtk tidak terasa mati karena tepuk tangan menjembatani |
 | 25 | Alan Becker — "Cave Spider Roller Coaster - Animation vs. Minecraft Shorts Ep. 14" | 455 dtk, 548 jt views; 4 hard cut (PALING SEDIKIT); ≈40 elemen; NOL narasi + NOL caption | Satu dunia kontinu + kamera virtual = pacing tanpa cut — long take 7,5 menit; ritme dari kamera, bukan potongan |
 | 26 | TimTom — "Dumb Lies I Told as a Kid" | 323 dtk, 24,4 jt views; 62 hard cut ≈ 1 cut/5,2 dtk; NOL teks kinetik/caption (VO + visual saja, 1.100 kata, 204 wpm) | Visual = kebenaran, VO = kebohongan — celahnya adalah lelucon (narator tak bisa dipercaya) |
 
