@@ -47,7 +47,7 @@ hypermotion/
 │   ├── faces-pack/           ← paket sprite wajah modular (182 file, fase 2)
 │   └── fonts/                ← jakarta-800.ttf + teks lisensi OFL
 └── out/
-    ├── demo-draft.mp4        ← VIDEO FINAL v1 (4,6 MB, 6,0 dtk)
+    ├── demo-draft.mp4        ← VIDEO FINAL v1 (4.6 MB, 6.0 dtk)
     ├── demo-v2.mp4           ← VIDEO FINAL v2, fase 2 (efek non-padat + arah cahaya)
     ├── demo-v3.mp4           ← VIDEO FINAL v3, fase 3 (ekspresi)
     ├── demo-v4.mp4           ← VIDEO FINAL v4, fase 4 (forms)

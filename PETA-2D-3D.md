@@ -106,9 +106,7 @@ di dalam komposisi. Empat pola yang sudah jelas jalannya:
 - **Pola C — 2.5D multiplane:** aset 2D dipisah layer FAR/MID/NEAR + parallax
   beda kecepatan (rute utama semi_3d, PoC terbukti) — jalan tengah saat
   butuh kedalaman tanpa mesin 3D.
-- **Pola D — gaya 3D sebagai bingkai:** gaya 3D motion-craft (#27 Wireframe,
-  #7 Isometric) dipakai sebagai HUD / bingkai / kartu di atas render 3D
-  HyperMotion.
+- **Pola D — gaya 3D sebagai bingkai:** gaya 3D motion-craft (#07 Isometric, #08 Clay 3D, #27 Wireframe, #37 Inflatable 3D) dipakai sebagai HUD / bingkai / kartu di atas render 3D HyperMotion.
 
 **Aturan kombinasi:** satu kontrak render HyperFrames (§0 skill motion-craft:
 `.clip` + `data-start`/`data-duration`, `window.__timelines`, deterministik,
