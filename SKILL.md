@@ -620,7 +620,7 @@ tanpa dasar.
 | 23 | Haminations — "Can I pet that dog?" | 13,9 dtk, 55,9 jt views; ~4–6 hard cut; NOL hening ≥0,3 dtk; ~20 kemunculan caption/14 dtk | Kode warna caption; caption bakar adalah ground truth, bukan transkrip otomatis |
 | 24 | Cas van de Pol — "The Ultimate 'The Lion King' Recap Cartoon" | 120 dtk, 67,9 jt views; ≈27 setup, 20 hard cut; NOL narasi + NOL caption | Rekap 100% visual + musik tanpa VO bisa 67,8 jt views — ujung ekstrem pengecualian `motion_short` §1 R3 (syarat: IP dikenal + musik memikul emosi + tiap beat terbaca tanpa kata); black gap 3,13 dtk tidak terasa mati karena tepuk tangan menjembatani |
 | 25 | Alan Becker — "Cave Spider Roller Coaster - Animation vs. Minecraft Shorts Ep. 14" | 455 dtk, 548 jt views; 4 hard cut (PALING SEDIKIT); ≈40 elemen; NOL narasi + NOL caption | Satu dunia kontinu + kamera virtual = pacing tanpa cut — long take 7,5 menit; ritme dari kamera, bukan potongan |
-| 26 | TimTom — "Dumb Lies I Told as a Kid" | 323 dtk, 24,4 jt views; 62 hard cut ≈ 1 cut/5,2 dtk; NOL teks kinetik/caption (VO + visual saja, 1.100 kata, 204 wpm) | Visual = kebenaran, VO = kebohongan — celahnya adalah lelucon (narator tak bisa dipercaya) |
+| 26 | TimTom — "Dumb Lies I Told as a Kid" | 323 dtk, 24,4 jt views; 62 hard cut ≈ 1 cut/5,2 dtk; NOL teks kinetik/caption (VO + visual saja, 1100 kata, 204 wpm) | Visual = kebenaran, VO = kebohongan — celahnya adalah lelucon (narator tak bisa dipercaya) |
 
 ## Lampiran E. Berkontribusi — skill ini terus bertumbuh
 
