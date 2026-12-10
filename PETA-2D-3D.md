@@ -93,13 +93,14 @@ Pakai `Card3DItem.stylePreset` untuk mewarnai pola dengan palet gaya yang dipili
 
 ## 3.5 Inventaris gaya visual — TERPUSAT (perintah Dayat 10 Des 2026)
 
-**Satu-satunya daftar gaya visual yang resmi ada DI SINI.** Jangan bikin daftar gaya di sub-skill lain — sub-skill hanya menunjuk ke sini. Total **53 gaya visual bernama** + inventaris 3D HyperMotion + 19 pola gerak. Kalau ada gaya baru yang terbukti jalan, daftarkan di sini dulu, baru dipakai.
+**Satu-satunya daftar gaya visual yang resmi ada DI SINI.** Jangan bikin daftar gaya di sub-skill lain — sub-skill hanya menunjuk ke sini. Total **56 gaya visual bernama** + inventaris 3D HyperMotion + 19 pola gerak. Kalau ada gaya baru yang terbukti jalan, daftarkan di sini dulu, baru dipakai.
 
 | Keluarga | Jumlah | Isi | Pemilik (sub-skill) | Masuk lewat |
 |---|---|---|---|---|
 | motion-craft | 44 | Daftar lengkap di §3 di atas (3D 4, nuansa-3D 2, 2D 38) | motion-craft skill | `~/workspace/projects/motion-craft/hyperframes/SKILL.md` §2, kartu di `styles-catalog/cards/` |
 | animation-styles (ex-Remotion) | 8 | whiteboard, papercut, flat vector, crayon book, watercolour, ukiyo-e, claymation, sticker explainer | motion_polish §17 (aturan pakai) | Pilih 1 gaya/video, catat di storyboard; gaya aman edukasi anak: flat vector, crayon book, sticker explainer, papercut |
 | video_2d bernama | 1 | gaya1 — kota mini 2.5D isometrik soft pastel malam mati listrik | video_2d | `~/workspace/custom-skills/video_2d/styles/gaya1-kota-mini-mati-listrik.md` |
+| youtube-shorts | 3 | Keluarga gaya visual Shorts 3 channel: "Fakta Rantai Penasaran" (Kaca Pembesar), "Laut Dalam Teal" (Hewan Unik), "Amazing Facts Profesor" (Mr John) — resep as-built per channel, BUKAN template untuk diulang; §7.O (Gate Unik) berlaku penuh | youtube (induk) + channel skill pemilik | Kaca: `~/workspace/custom-skills/youtube/channels/kaca-pembesar/SKILL.md` § Desain visual; HU: `~/workspace/custom-skills/youtube/channels/hewan-unik/SKILL.md` sub-§ Laut Dalam Teal; MJ: `~/workspace/custom-skills/youtube/channels/english-test/SETUP.md` § Desain visual |
 | HyperMotion 3D | — | Bukan gaya gambar: avatar balok plastik, `forms/` (cair/kental/kenyal/gemoy), `expressions/`, `textures/`, `films/`, `compositions/`, set 3D sinematik | HyperMotion skill | `~/workspace/custom-skills/hypermotion/SKILL.md` §2–§12; inventaris kanonik `ASSET_MAP.md` |
 | Pola gerak (bukan gaya) | 19 | Card/Grid/3D: Coverflow, Ferris Wheel, Cube Roll, Cylinder, Helix, Sphere, … — bisa dipakai di gaya apa pun | motion-craft | `CARD-GRID-3D-PATTERNS.md`, `Card3DItem.stylePreset` |
 
