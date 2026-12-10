@@ -91,6 +91,22 @@ Coverflow, Ferris Wheel, Cube Roll, Cylinder, Helix, Sphere, …) adalah pola
 gerak kartu 3D yang bisa dipakai di gaya **apa pun** — pola 3D ≠ gaya 3D.
 Pakai `Card3DItem.stylePreset` untuk mewarnai pola dengan palet gaya yang dipilih.
 
+## 3.5 Inventaris gaya visual — TERPUSAT (perintah Dayat 10 Des 2026)
+
+**Satu-satunya daftar gaya visual yang resmi ada DI SINI.** Jangan bikin daftar gaya di sub-skill lain — sub-skill hanya menunjuk ke sini. Total **53 gaya visual bernama** + inventaris 3D HyperMotion + 19 pola gerak. Kalau ada gaya baru yang terbukti jalan, daftarkan di sini dulu, baru dipakai.
+
+| Keluarga | Jumlah | Isi | Pemilik (sub-skill) | Masuk lewat |
+|---|---|---|---|---|
+| motion-craft | 44 | Daftar lengkap di §3 di atas (3D 4, nuansa-3D 2, 2D 38) | motion-craft skill | `~/workspace/projects/motion-craft/hyperframes/SKILL.md` §2, kartu di `styles-catalog/cards/` |
+| animation-styles (ex-Remotion) | 8 | whiteboard, papercut, flat vector, crayon book, watercolour, ukiyo-e, claymation, sticker explainer | motion_polish §17 (aturan pakai) | Pilih 1 gaya/video, catat di storyboard; gaya aman edukasi anak: flat vector, crayon book, sticker explainer, papercut |
+| video_2d bernama | 1 | gaya1 — kota mini 2.5D isometrik soft pastel malam mati listrik | video_2d | `~/workspace/custom-skills/video_2d/styles/gaya1-kota-mini-mati-listrik.md` |
+| HyperMotion 3D | — | Bukan gaya gambar: avatar balok plastik, `forms/` (cair/kental/kenyal/gemoy), `expressions/`, `textures/`, `films/`, `compositions/`, set 3D sinematik | HyperMotion skill | `~/workspace/custom-skills/hypermotion/SKILL.md` §2–§12; inventaris kanonik `ASSET_MAP.md` |
+| Pola gerak (bukan gaya) | 19 | Card/Grid/3D: Coverflow, Ferris Wheel, Cube Roll, Cylinder, Helix, Sphere, … — bisa dipakai di gaya apa pun | motion-craft | `CARD-GRID-3D-PATTERNS.md`, `Card3DItem.stylePreset` |
+
+**Alur pakai (biar agent tidak nyasar):** 1. Baca skill induk `motion` §1 (indeks katalog). 2. Pilih keluarga + gaya di tabel di atas. 3. Masuk ke sub-skill pemiliknya (kolom "Masuk lewat") dan ikuti alurnya. 4. Jangan pilih gaya dari daftar di sub-skill — kalau sub-skill masih memegang daftar sendiri, itu pecahan yang harus dihapus dan diganti penunjuk ke sini.
+
+(Catatan: repo `animation-styles` dihapus dari VM 10 Des 2026 — Remotion dihapus atas perintah Dayat. 8 gayanya selamat di tabel ini; jangan install ulang Remotion untuk mengakses repo itu.)
+
 ## 4. Kombinasi 2D + 3D
 
 Satu mesin (HyperFrames HTML → video), jadi kombinasi tinggal soal susunan
