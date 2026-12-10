@@ -13,7 +13,7 @@ import {
   M, sphere, buildGround,
   makeCaptions,
 } from "../engine/hypermotion.js";
-import { textureMaterial, setWaterTime, DEMO_COLOR } from "../textures/index.js";
+import { textureMaterial, textureSegments, setWaterTime, DEMO_COLOR } from "../textures/index.js";
 
 export const SECONDS = 9.0;
 export const END = 9.0;
@@ -34,18 +34,30 @@ const GRID = [
 ];
 const R = 1.1;
 
-/** Satu shot: 4 bola, masing-masing satu preset tekstur. */
+/** Satu shot: 4 bola, masing-masing satu preset tekstur.
+ * Bola ber-relief (kind pattern) memakai geometri ber-segmen tinggi
+ * (96x64) supaya displacement terbaca; finish/special cukup 48x32.
+ * Tiap bola berputar PELAN pada sumbunya (0,25 rad/dtk) supaya relief
+ * tertangkap cahaya dari sudut yang berubah — relief yang nyata terlihat
+ * bergerak, pola warna yang datar tidak. */
 function buildShot(names) {
   const group = new THREE.Group();
   const mats = names.map((n) => textureMaterial(n, DEMO_COLOR));
+  const balls = [];
   for (let i = 0; i < 4; i++) {
-    const m = M(sphere(R, 48, 32), mats[i], GRID[i], { cast: true, recv: true });
+    const [ws, hs] = textureSegments(names[i]);
+    const m = M(sphere(R, ws, hs), mats[i], GRID[i], { cast: true, recv: true });
     group.add(m);
+    balls.push(m);
   }
   const hasWater = names.includes("basah");
   return {
     group,
     update(tl, T) {
+      // Putar tiap bola pada sumbunya: relief terlihat dari sudut berbeda
+      // (parallax + highlight yang bergeser). Tanpa ini, relief hanya
+      // terlihat dari satu sudut dan mudah dikira pola datar.
+      for (const b of balls) b.rotation.y = tl * 0.25;
       // Air (basah): gerakkan normal map riak supaya terlihat hidup.
       if (hasWater) setWaterTime(T);
     },
@@ -68,11 +80,17 @@ export const SHOTS = [
   {
     at: 3, set: "textures", cam: CAM,
     rim: { dir: [-0.55, 0.45, -0.85], color: "#b9d2ff", intensity: 1.6 },
+    // Cahaya RAKING (matahari rendah dari kiri-depan): tonjolan relief
+    // menangkap cahaya, lekukan menahan bayangan — tanpa cahaya menyamping,
+    // relief hampir tidak terlihat (itulah yang terjadi di v6: matahari
+    // tinggi dari depan membuat semua bola tampak datar).
+    light: { sun: [-1, 0.22, 0.45], sunI: 3.6 },
     build: () => buildShot(["kasar", "berbutir", "berserat", "berbulu"]),
   },
   {
     at: 6, set: "textures", cam: CAM,
     rim: { dir: [-0.55, 0.45, -0.85], color: "#b9d2ff", intensity: 1.6 },
+    light: { sun: [-1, 0.22, 0.45], sunI: 3.6 },
     build: () => buildShot(["basah", "bercahaya", "berpori", "ubin"]),
   },
 ];
@@ -88,7 +106,7 @@ export const CAPTION_CLIPS = [
   { word: "FINISH", start: 0.1, duration: 2.8, cls: "caption" },
   { word: "kilap & kekasaran — makin ke kanan makin mengkilap", start: 0.35, duration: 2.55, cls: "sub" },
   { word: "POLA", start: 3.1, duration: 2.8, cls: "caption" },
-  { word: "tekstur permukaan — pola yang terlihat", start: 3.35, duration: 2.55, cls: "sub" },
+  { word: "tekstur permukaan — naik-turun yang terlihat", start: 3.35, duration: 2.55, cls: "sub" },
   { word: "KHUSUS", start: 6.1, duration: 2.8, cls: "caption" },
   { word: "air • cahaya • pori • ubin", start: 6.35, duration: 2.55, cls: "sub" },
 ];

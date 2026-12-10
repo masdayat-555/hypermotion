@@ -3,16 +3,18 @@
     <script src="assets/vendor/gsap.min.js"></script>
   </head>
   <body>
-    <!-- Showreel: demo (0-6) + forms (6-14) + expressions (14-20) + textures (20-29).
+    <!-- Showreel: demo (0-6) + forms (6-14) + expressions (14-20) + textures (20-29)
+         + exprmap (29-35).
          Satu root saja (lint menolak beberapa root). Tiap komposisi tetap
          bisa di-render sendiri: render -c compositions/forms.html,
          render -c compositions/expressions.html,
-         render -c compositions/textures.html. -->
+         render -c compositions/textures.html,
+         render -c compositions/exprmap.html. -->
     <div
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="29"
+      data-duration="35"
       data-width="1080"
       data-height="1920"
       data-fps="30"
@@ -64,6 +66,18 @@
         data-width="1080"
         data-height="1920"
         style="z-index: 4"
+      ></div>
+      <div
+        id="exprmap"
+        data-composition-id="exprmap"
+        data-composition-src="compositions/exprmap.html"
+        data-start="29"
+        data-duration="6"
+        data-track-index="5"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 5"
       ></div>
     </div>
     <script>

@@ -16,12 +16,21 @@
 // (halus, kasar, licin, licin mengkilap, matte/doff, glossy, berpori,
 // berbutir, berserat, berbulu, basah, dll.) ke material + parameter yang
 // sudah ada. Bukan sistem tekstur baru, bukan duplikat.
-// Riset taksonomi (PBR): dua sumbu yang menentukan "rasa" permukaan —
+// KOREKSI KE-2 (Dayat, demo-v6): pola WARNA saja BUKAN tekstur — "itu cuma
+// pola mozaik... tekstur itu ada naik turun permukaan, bisa acak bisa
+// pattern. Bisa keliatan kasar". Maka sejak perbaikan ini, pola memakai
+// RELIEF NYATA (textures/relief.js): medan ketinggian -> normal map +
+// displacement map + roughness map. Klaim lama di bawah ini SALAH dan
+// dicabut: "Roughness-lah yang paling menentukan apakah sebuah permukaan
+// terasa halus/kasar" — SALAH: roughness hanya mengatur KILAP (finish);
+// yang membuat permukaan terbaca KASAR adalah RELIEF (naik-turun).
+// Riset taksonomi (PBR), DIPERBARUI: dua sumbu yang menentukan "rasa":
 // (1) FINISH = kekasaran/kilap (roughness: 0 = cermin/glossy, 1 = matte;
 //    glossiness = kebalikan roughness; metalness: 0 = non-logam, 1 = logam)
-// (2) POLA = tekstur permukaan (map: warna + pola + detail halus seperti
-//    pori/serat/butir). Roughness-lah yang paling menentukan apakah sebuah
-//    permukaan terasa halus/kasar/licin — bukan warnanya.
+// (2) TEKSTUR = relief permukaan (naik-turun: acak/noise atau pattern;
+//    diwujudkan via height field -> normal/displacement/roughness map).
+// Detail lengkap: textures/TEKSTUR.md (ciri, syarat, syarat wajib,
+// jenis + syarat masing-masing, cara verifikasi).
 //
 // Struktur preset (seperti forms/ + expressions/):
 //   - nilai default sudah bagus (langsung pakai)
@@ -31,8 +40,9 @@
 // Demo: films/textures.js + compositions/textures.html (demo-v6.mp4).
 
 import {
-  plastic, metal, glow, textured, water, setWaterTime,
+  plastic, metal, glow, water, setWaterTime,
 } from "../engine/hypermotion.js";
+import { reliefMaterial } from "./relief.js";
 
 export { setWaterTime };
 
@@ -92,69 +102,88 @@ export const TEXTURE_PRESETS = {
     params: { roughness: 0.32 },
   },
 
-  // ── POLA (dengan map prosedural dari TEX) ────────────────────────────────
+  // ── POLA (dengan map prosedural dari TEX + RELIEF NYATA) ─────────────────
+  // Koreksi Dayat 8 Des 2026 (demo-v6): pola warna SAJA bukan tekstur —
+  // permukaan harus NAIK-TURUN. Tiap pola di sini kini memakai relief.js:
+  //   - height  : medan ketinggian (grid = grid pelukis warna, selaras)
+  //   - disp    : skala displacement (satuan dunia; R bola demo = 1,1)
+  //               — relief MAKRO: siluet ikut bergelombang
+  //   - normal  : normalScale (relief MIKRO dari normal map Sobel)
+  //   - seg     : segmen geometri bola ([lebar, tinggi]) — displacement
+  //               butuh verteks yang cukup; 96x64 untuk pola kasar.
+  //   - rep [1,1] : warna + relief memakai rep SAMA (selaras) dan pola
+  //               BESAR supaya relief terbaca (bukan 2x2 yang kecil).
   kasar: {
     label: "Kasar", kind: "pattern",
-    desc: "Batu bulat (cobble) — permukaan tidak rata, kasar.",
+    desc: "Batu bulat (cobble) — kubah besar, nat menjorok, siluet bergelombang.",
     roughness: 0.85, metalness: 0, map: "cobble",
-    build: (color, p) => textured("cobble", p.rep, p.tint, p.roughness),
-    params: { rep: [2, 2], tint: "#ffffff", roughness: 0.85 },
+    build: (color, p) => reliefMaterial("cobble", p),
+    params: { rep: [1, 1], tint: "#ffffff", roughness: 0.85, disp: 0.14, normal: 1.8, seed: 11 },
+    seg: [96, 64],
   },
   berpori: {
     label: "Berpori", kind: "pattern",
-    desc: "Batu bata (stone) — pori dan celah di antara bata.",
+    desc: "Batu bata (stone) — dataran bata, nat menjorok, lubang pori.",
     roughness: 0.85, metalness: 0, map: "stone",
-    build: (color, p) => textured("stone", p.rep, p.tint, p.roughness),
-    params: { rep: [2, 2], tint: "#ffffff", roughness: 0.85 },
+    build: (color, p) => reliefMaterial("stone", p),
+    params: { rep: [1, 1], tint: "#ffffff", roughness: 0.85, disp: 0.07, normal: 2.0, seed: 21 },
+    seg: [96, 64],
   },
   berbutir: {
     label: "Berbutir", kind: "pattern",
-    desc: "Butiran pasir (sand) — butir kecil rapat.",
+    desc: "Butiran pasir (sand) — butir kecil rapat, relief mikro.",
     roughness: 0.85, metalness: 0, map: "sand",
-    build: (color, p) => textured("sand", p.rep, p.tint, p.roughness),
-    params: { rep: [3, 3], tint: "#ffffff", roughness: 0.85 },
+    build: (color, p) => reliefMaterial("sand", p),
+    params: { rep: [1, 1], tint: "#ffffff", roughness: 0.85, disp: 0.035, normal: 1.8, seed: 71 },
+    seg: [96, 64],
   },
   berserat: {
     label: "Berserat", kind: "pattern",
-    desc: "Serat kayu (planks) — garis serat memanjang.",
+    desc: "Serat kayu (planks) — alur memanjang yang menjorok.",
     roughness: 0.85, metalness: 0, map: "planks",
-    build: (color, p) => textured("planks", p.rep, p.tint, p.roughness),
-    params: { rep: [2, 2], tint: "#ffffff", roughness: 0.85 },
+    build: (color, p) => reliefMaterial("planks", p),
+    params: { rep: [1, 1], tint: "#ffffff", roughness: 0.85, disp: 0.07, normal: 2.0, seed: 31 },
+    seg: [96, 64],
   },
   berbulu: {
     label: "Berbulu", kind: "pattern",
-    desc: "Rumput/serat halus (grass) — tampak berbulu, fuzzy.",
+    desc: "Rumput/serat halus (grass) — puncak mikro rapat, fuzzy.",
     roughness: 0.9, metalness: 0, map: "grass",
-    build: (color, p) => textured("grass", p.rep, p.tint, p.roughness),
-    params: { rep: [3, 3], tint: "#e8dcc8", roughness: 0.9 },
+    build: (color, p) => reliefMaterial("grass", p),
+    params: { rep: [1, 1], tint: "#e8dcc8", roughness: 0.9, disp: 0.045, normal: 1.8, seed: 61 },
+    seg: [96, 64],
   },
   genteng: {
     label: "Genteng", kind: "pattern",
     desc: "Susunan genteng (roof) — baris genteng tumpang tindih.",
     roughness: 0.85, metalness: 0, map: "roof",
-    build: (color, p) => textured("roof", p.rep, p.tint, p.roughness),
-    params: { rep: [2, 2], tint: "#ffffff", roughness: 0.85 },
+    build: (color, p) => reliefMaterial("roof", p),
+    params: { rep: [1, 1], tint: "#ffffff", roughness: 0.85, disp: 0.09, normal: 1.8, seed: 81 },
+    seg: [96, 64],
   },
   plester: {
     label: "Plester", kind: "pattern",
-    desc: "Dinding plester (plaster) — bintik halus, hampir rata.",
+    desc: "Dinding plester (plaster) — noise halus amplitudo kecil.",
     roughness: 0.9, metalness: 0, map: "plaster",
-    build: (color, p) => textured("plaster", p.rep, p.tint, p.roughness),
-    params: { rep: [2, 2], tint: "#ffffff", roughness: 0.9 },
+    build: (color, p) => reliefMaterial("plaster", p),
+    params: { rep: [1, 1], tint: "#ffffff", roughness: 0.9, disp: 0.02, normal: 1.2, seed: 91 },
+    seg: [64, 48],
   },
   ubin: {
     label: "Ubin", kind: "pattern",
-    desc: "Keramik kotak + berlian (tiles) — ubin berpola.",
+    desc: "Keramik kotak + berlian (tiles) — nat menjorok ke dalam.",
     roughness: 0.7, metalness: 0, map: "tiles",
-    build: (color, p) => textured("tiles", p.rep, p.tint, p.roughness),
-    params: { rep: [2, 2], tint: "#ffffff", roughness: 0.7 },
+    build: (color, p) => reliefMaterial("tiles", p),
+    params: { rep: [1, 1], tint: "#ffffff", roughness: 0.7, disp: 0.06, normal: 2.0, seed: 41 },
+    seg: [96, 64],
   },
   karpet: {
     label: "Karpet", kind: "pattern",
-    desc: "Permadani (carpet) — pola karpet, serat rapat, doff.",
+    desc: "Permadani (carpet) — anyaman berselang-seling, serat rapat.",
     roughness: 0.95, metalness: 0, map: "carpet",
-    build: (color, p) => textured("carpet", p.rep, p.tint, p.roughness),
-    params: { rep: [1, 1], tint: "#ffffff", roughness: 0.95 },
+    build: (color, p) => reliefMaterial("carpet", p),
+    params: { rep: [1, 1], tint: "#ffffff", roughness: 0.95, disp: 0.04, normal: 1.8, seed: 51 },
+    seg: [96, 64],
   },
 
   // ── KHUSUS (air / cahaya) ────────────────────────────────────────────────
@@ -206,4 +235,15 @@ export function textureMaterial(name, color = DEMO_COLOR, overrides = {}) {
   if (p.kind === "pattern") return p.build(null, params);
   if (name === "basah") return p.build(null, params);
   return p.build(color, params);
+}
+
+/**
+ * Segmen geometri bola untuk preset ini ([lebar, tinggi]).
+ * Pola ber-relief butuh verteks rapat supaya displacement terbaca
+ * (96x64); finish/special cukup 48x32 (tanpa displacement).
+ */
+export function textureSegments(name) {
+  const p = TEXTURE_PRESETS[name];
+  if (!p) throw new Error(`Preset tekstur tidak dikenal: ${name}`);
+  return p.seg ?? [48, 32];
 }

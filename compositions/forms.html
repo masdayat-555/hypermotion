@@ -78,9 +78,9 @@
     <div id="forms-cap-2" class="clip caption" data-start="2.1" data-duration="1.9">KENTAL</div>
     <div id="forms-cap-3" class="clip sub" data-start="2.35" data-duration="1.65">mengalir pelan &#8226; mengkilap &#8226; lengket</div>
     <div id="forms-cap-4" class="clip caption" data-start="4.1" data-duration="1.9">KENYAL</div>
-    <div id="forms-cap-5" class="clip sub" data-start="4.35" data-duration="1.65">membal &#8226; bergoyang &#8226; kembali ke bentuk</div>
+    <div id="forms-cap-5" class="clip sub" data-start="4.35" data-duration="1.65">dicubit &#8226; ditekan &#8226; membal kembali</div>
     <div id="forms-cap-6" class="clip caption" data-start="6.1" data-duration="1.9">GEMOY</div>
-    <div id="forms-cap-7" class="clip sub" data-start="6.35" data-duration="1.65">bulat &#8226; empuk &#8226; lembut</div>
+    <div id="forms-cap-7" class="clip sub" data-start="6.35" data-duration="1.65">cewek gemoy &#8226; pipi tembem &#8226; kenyal</div>
 
     <div class="vignette" data-layout-ignore></div>
     <div id="forms-fade" class="clip" data-start="0" data-duration="8"></div>
@@ -116,6 +116,10 @@
     // Deteksi dari seek pertama yang sampai setelah build: render lokal
     // mulai dari t=0 (atau --start kecil); snapshot global mulai dari
     // t>=START (slot komposisi di root). Sekali diputuskan, mode sticky.
+    // Seek t=0 TIDAK memutuskan mode — itu seek priming framework
+    // (pola standar renderAt(0) di load); kalau t=0 yang memutuskan,
+    // snapshot global salah terkunci "lokal" dan semua frame jadi GEMOY
+    // (lokal >= 6). Keputusan diambil dari seek pertama dengan t > 0.
     // BATAS: jangan render segmen yang mulai di lokal >= START (mis.
     // `-c forms --start 7`) — akan salah terdeteksi sebagai global.
     // Render penuh (mulai 0) dan snapshot (t>=START) selalu benar.
@@ -146,7 +150,7 @@
 
     function renderAt(t) {
       if (!built) return;
-      if (timeMode === null) timeMode = (t >= START) ? "global" : "local";
+      if (timeMode === null && t > 0) timeMode = (t >= START) ? "global" : "local";
       const T = (timeMode === "global") ? t - START : t; // waktu lokal (0 = awal forms)
       const { s, tl, dur } = shotAt(SHOTS, T, END);
       const lookId = s.look ?? "day";

@@ -33,13 +33,13 @@ hypermotion/
 ├── SKILL.md                  ← skill: grammar editing Shorts + cara memakai HyperMotion
 ├── ASSET_MAP.md              ← peta + inventaris aset (baca dulu sebelum bongkar kode)
 ├── LICENSE                   ← MIT (kode HyperMotion; lihat §9 untuk lisensi komponen)
-├── index.html                ← root showreel 1080×1920 @30fps (demo + forms + ekspresi + tekstur)
-├── compositions/             ← demo.html, forms.html, expressions.html, textures.html
+├── index.html                ← root showreel 1080×1920 @30fps, 35 dtk (demo + forms + ekspresi + tekstur + exprmap)
+├── compositions/             ← demo.html, forms.html, expressions.html, textures.html, exprmap.html
 ├── engine/hypermotion.js     ← mesin (sumber) (~50 KB, ES module)
-├── films/                    ← demo.js, forms.js, expressions.js, textures.js
-├── forms/                    ← preset bentuk/material Fase 4 (cair, kental, kenyal, gemoy)
-├── expressions/              ← preset ekspresi + transisi halus Fase 4
-├── textures/                 ← preset tekstur Fase 4 (halus, kasar, licin, …)
+├── films/                    ← demo.js, forms.js, expressions.js, textures.js, exprmap.js
+├── forms/                    ← preset bentuk/material Fase 4 (cair, kental, kenyal, gemoy) + dent.js (lekukan)
+├── expressions/              ← preset ekspresi + transisi halus Fase 4 + map.js (peta universal) + renderers.js + EXPRESSION_MAP.md
+├── textures/                 ← preset tekstur Fase 4 (halus, kasar, licin, …) + relief.js (relief nyata) + TEKSTUR.md
 ├── assets/
 │   ├── vendor/               ← three.module.min.js + three.core.js (0.186.1),
 │   │                           RoundedBoxGeometry.js, gsap.min.js
@@ -50,9 +50,12 @@ hypermotion/
     ├── demo-draft.mp4        ← VIDEO FINAL v1 (4.6 MB, 6.0 dtk)
     ├── demo-v2.mp4           ← VIDEO FINAL v2, fase 2 (efek non-padat + arah cahaya)
     ├── demo-v3.mp4           ← VIDEO FINAL v3, fase 3 (ekspresi)
-    ├── demo-v4.mp4           ← VIDEO FINAL v4, fase 4 (forms)
+    ├── demo-v4.mp4           ← VIDEO FINAL v4, fase 4 (forms v1/v2 — sebelum koreksi Dayat)
     ├── demo-v5.mp4           ← VIDEO FINAL v5, fase 4 (ekspresi)
-    └── demo-v6.mp4           ← VIDEO FINAL v6, fase 4 (tekstur)
+    ├── demo-v6.mp4           ← VIDEO FINAL v6, fase 4 (tekstur pola warna — sebelum koreksi relief)
+    ├── demo-v6b.mp4          ← tekstur RELIEF nyata (koreksi Dayat demo-v6)
+    ├── demo-v8.mp4           ← forms v3 setelah koreksi Dayat (CAIR Fresnel, KENYAL dicubit/ditekan, GEMOY chibi)
+    └── demo-exprmap.mp4      ← peta ekspresi universal (kartun + hewan, ekspresi sama)
 ```
 
 ## 3. Apa yang ada di repo ini (dan bukti jalannya)
@@ -769,6 +772,14 @@ normal map (detail halus: pori, goresan, serat — tanpa menambah geometri),
 height/displacement (kedalaman nyata), AO (bayangan kontak di celah),
 opacity (transparan), emissive (memancarkan cahaya sendiri).
 
+> **Koreksi (rescue 10 Des 2026):** klaim "Roughness-lah yang paling
+> menentukan apakah permukaan terasa halus/kasar/licin" di atas DICABUT —
+> roughness hanya mengatur KILAP (finish); yang membuat permukaan terbaca
+> KASAR adalah RELIEF (naik-turun). Sumbu (2) yang benar = TEKSTUR
+> (relief via height field → normal/displacement/roughness map, lihat
+> §15 + `textures/TEKSTUR.md`). Semua pola kini memakai
+> `reliefMaterial`, bukan `textured()` warna-saja.
+
 Taksonomi yang dipakai:
 halus, kasar, licin, licin mengkilap, matte/doff, glossy, berpori,
 berbutir, berserat, berbulu, basah, kering, lengket, berpasir.
@@ -848,12 +859,139 @@ dari `params.color`.
 
 ### 14.6 Yang masih mentok / jujur (tekstur)
 
-- Pola saat ini hanya map warna (albedo) — detail halus (pori/goresan/
-  serat) via normal map belum ada. `ripple` adalah satu-satunya normal
-  map (dipakai air). Untuk pori/goresan yang terasa, perlu normal map
-  per pola.
+- ~~Pola saat ini hanya map warna (albedo) — detail halus (pori/goresan/
+  serat) via normal map belum ada.~~ **SELESAI (rescue 10 Des 2026):**
+  semua pola kini punya relief nyata (normal + displacement + roughness
+  map via `textures/relief.js`, demo `demo-v6b.mp4`). Yang belum: relief
+  untuk preset special `basah`/`bercahaya`. `ripple` bukan lagi
+  satu-satunya normal map.
 - `water()` adalah material air (permukaan), bukan simulasi fluida —
   riaknya normal map yang digeser, bukan gelombang nyata.
 - Varian (kering/lengket/berpasir/bata/rumput) belum jadi preset sendiri
   — sengaja, supaya daftar preset tetap ringkas; naikkan jadi preset
   kalau dipakai berulang kali.
+
+---
+
+## 15. Rescue 10 Des 2026 — pekerjaan 8 Des masuk repo
+
+Pekerjaan HyperMotion 8 Des 2026 hidup hanya di salinan kerja
+`~/workspace/projects/robmotion/hyperframes/` (tidak pernah masuk git)
+— berisiko hilang seperti folder `projects/hypermotion/` yang hilang
+saat cleanup disk 10 Des. Atas persetujuan Dayat (10 Des 2026 12:08
+WIB, "review per file lalu commit ke repo"), Raka (Lab 3D) me-review
+tiap file, menolak yang rusak/usang, lalu mem-port yang asli ke repo
+ini. Salinan kerja TIDAK dihapus (jadi redundan) dan
+`robmotion-original/` TIDAK disentuh (klasik).
+
+### 15.1 Yang diselamatkan (baru di repo)
+
+| File | Isi | Bukti jalan |
+|---|---|---|
+| `expressions/map.js` | Peta ekspresi universal — 30 ekspresi, level 1–5, dalam parameter wajah universal (bukan nama PNG) | `out/demo-exprmap.mp4` |
+| `expressions/renderers.js` | Kepala kartun + kepala hewan (kucing) dari satu peta yang sama, tanpa PNG faces-pack | `out/demo-exprmap.mp4` |
+| `expressions/EXPRESSION_MAP.md` | Dokumentasi lengkap peta (skema parameter, pemetaan kanal, 30 ekspresi) | — |
+| `forms/dent.js` | Lekukan lokal (dicubit/ditekan) — depresi Gaussian, deterministik | `out/demo-v8.mp4` (KENYAL + GEMOY v3) |
+| `textures/relief.js` | Relief nyata: height field → normal + displacement + roughness map | `out/demo-v6b.mp4` |
+| `textures/TEKSTUR.md` | Panduan tekstur (patokan bikin aset) — ditulis setelah koreksi Dayat demo-v6 | — |
+| `films/exprmap.js` + `compositions/exprmap.html` | Film bukti 6 dtk: 3 ekspresi yang sama di kepala kartun lalu kepala hewan | `out/demo-exprmap.mp4` |
+
+### 15.2 File bersama yang ternyata LEBIH BARU di salinan kerja (koreksi Dayat 8 Des, belum pernah di-commit)
+
+Repo masih berisi versi LAMA; salinan kerja berisi versi yang sudah
+dikoreksi Dayat. Yang di-port (menimpa repo):
+
+- **CAIR v2/v3** (`forms/liquid.js`): air BENING Fresnel (Schlick F0
+  0,25 ^3), kolom bergelombang + inti terang tipis, genangan LENSA,
+  mahkota percikan + jet Worthington + tetesan MIKRO. v1 (opacity 0,93,
+  10 bola pekat) DITOLAK Dayat ("bola-bola apaan").
+- **KENTAL v3** (`forms/viscous.js`): genangan menggembung (meniskus),
+  gundukan "plop", benang lebih tebal + jendela lebih panjang.
+- **KENYAL v3** (`forms/jelly.js`): dicubit + ditekan (dent) +
+  membal; highlight "basah" v2 (lingkaran pink seperti stiker) DIHAPUS.
+- **GEMOY v3** (`forms/gemoy.js`): dibangun ulang jadi karakter chibi
+  cewek gemoy (kepala besar + sanggul dua + pipi tembem + gaun); v2
+  hanya bola polos berwajah.
+- **Preset v3** (`forms/presets.js`): parameter baru
+  (`poolDome`, `crownSpikes/Height/Radius`, `microDropCount/Size`,
+  `pinchDepth`, `pressDepth`, `hairColor`, `dressColor`, …).
+- **Tekstur relief** (`textures/presets.js`): semua pola kini via
+  `reliefMaterial` (bukan `textured()` warna-saja); klaim lama
+  "Roughness-lah yang paling menentukan apakah permukaan terasa
+  halus/kasar" DICABUT (lihat §14.1) — roughness = KILAP, relief =
+  KEKASARAN.
+- **Film tekstur** (`films/textures.js`): rotasi pelan 0,25 rad/dtk +
+  cahaya raking supaya relief tertangkap cahaya.
+- **Showreel 29→35 dtk** (`index.html`): slot exprmap 29–35.
+
+### 15.3 Perbaikan deteksi waktu komposisi (bug Fase 4)
+
+Seek `t=0` adalah priming framework dan TIDAK BOLEH memutuskan mode
+waktu — kalau tidak, snapshot global salah terkunci "lokal" dan semua
+frame jadi shot terakhir. Perbaikan: keputusan dari seek pertama
+dengan `t > 0` (`compositions/expressions.html`, `forms.html`,
+`exprmap.html`); `textures.html` lebih jauh lagi: deteksi per seek +
+`built=true` SEBELUM `renderAt(START)`. **Catatan:** guard di
+`exprmap.html` TIDAK ada di salinan kerja — ditambahkan saat rescue
+(pola sama seperti `expressions.html`/`forms.html`), karena tanpa itu
+snapshot global slot 29–35 akan membeku di shot terakhir.
+Detail: `ASSET_MAP.md` §2.6.
+
+### 15.4 Yang sengaja TIDAK di-rescue
+
+- `demo-v7.mp4` (forms film v2) — versi yang DITOLAK Dayat; tidak
+  disalin ke `out/`.
+- `engine/hypermotion.js` — repo sudah benar (logika identik dengan
+  `robmotion.js` salinan kerja, beda branding saja).
+- `films/demo.js`, `films/expressions.js`, `compositions/demo.html`,
+  `expressions/transitions.js`, `expressions/presets.js`,
+  `forms/index.js` — beda branding saja / identik; repo sudah benar.
+
+### 15.5 Adaptasi penamaan
+
+`engine/robmotion.js` → `engine/hypermotion.js`;
+`robmotion-*` → `hypermotion-*` (buildReady key);
+`__robmotionError` → `__hypermotionError`;
+`gaya RobMotion` → `gaya HyperMotion`. Nol sisa `robmotion`/`RobMotion`
+di file yang di-port (grep).
+
+### 15.6 Verifikasi (10 Des 2026, Raka)
+
+- `node --check`: lolos untuk 12 file JS yang di-port.
+- `npx hyperframes lint` (seluruh proyek): **0 error, 4 warning**
+  (`timeline_track_too_dense` — expressions 4, exprmap 9, forms 5,
+  textures 16 timed elements; pola yang sudah ada di semua komposisi).
+- `npx hyperframes check --json` (penuh, ±48 menit): **`ok = true`,
+  0 error, 26 warning + 2 info** — 19 `outside_safe_zone` (penempatan
+  caption, pola lama), 1 `console_warning` (KHR_parallel_shader_compile
+  tidak didukung SwiftShader — lingkungan), `film_silent`/`audio_none`
+  (demo memang tanpa VO), `line_unread` ("MARAH" 0,73 dtk).
+  Catatan: check jalan dengan `exprmap.html` SEBELUM guard t>0
+  ditambahkan (guard masuk saat check sudah berjalan); guard
+  diverifikasi terpisah lewat snapshot global (di bawah).
+- Render ulang bukti (TMPDIR=/var/tmp — `/tmp` tmpfs 512 MB penuh;
+  `chmod go-w /home/hatch` dulu karena HyperFrames menolak Chrome
+  cache kalau home group-writable, sesuai runbook §4.10):
+  - `out/demo-exprmap.mp4` — 1080×1920 @30fps, **6,0 dtk**,
+    3.243.325 byte. Frame 1,5 dtk: kepala kartun KAGET; frame 4,5 dtk:
+    kepala kucing KAGET — ekspresi sama, dua kepala, peta terbukti.
+  - `out/demo-v6b.mp4` — 1080×1920 @30fps, **9,0 dtk**, 6.787.107
+    byte. Frame 4,0 dtk (shot POLA): relief NYATA — bola kasar
+    siluetnya bergelombang (batu bulat), berbutir/berserat/berbulu
+    bertekstur, bukan pola warna datar.
+  - `out/demo-v8.mp4` — 1080×1920 @30fps, **8,0 dtk**, 4.185.385
+    byte. Frame 7,0 dtk: GEMOY v3 — karakter chibi (sanggul dua +
+    pipi tembem + gaun), bukan bola mochi v2.
+- Guard t>0 di `exprmap.html` (ditambah saat rescue, tidak ada di
+  salinan kerja) dibuktikan lewat snapshot GLOBAL root showreel
+  (`snapshot --at 30,34`): t=30 dtk (lokal 1 dtk) = kepala KARTUN
+  tersenyum; t=34 dtk (lokal 5 dtk) = kepala KUCING tersenyum — dua
+  shot yang benar, bukan shot terakhir yang membeku (cacat yang
+  terjadi tanpa guard). Frame tersimpan di `/tmp/rescue-snap/`.
+
+### 15.7 Lisensi (catatan)
+
+Kerja yang di-rescue ini buatan lab sendiri (8 Des 2026), bukan kode
+upstream — tidak ada isu lisensi baru dari rescue ini. Risiko turunan
+tetap dicatat: upstream RobMotion (oneraid/robmotion) TIDAK punya
+LICENSE — lihat §9.

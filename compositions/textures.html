@@ -97,7 +97,7 @@
     <div id="textures-cap-0" class="clip caption" data-start="0.1" data-duration="2.8">FINISH</div>
     <div id="textures-cap-1" class="clip sub" data-start="0.35" data-duration="2.55">kilap &amp; kekasaran — makin ke kanan makin mengkilap</div>
     <div id="textures-cap-2" class="clip caption" data-start="3.1" data-duration="2.8">POLA</div>
-    <div id="textures-cap-3" class="clip sub" data-start="3.35" data-duration="2.55">tekstur permukaan — pola yang terlihat</div>
+    <div id="textures-cap-3" class="clip sub" data-start="3.35" data-duration="2.55">tekstur permukaan — naik-turun yang terlihat</div>
     <div id="textures-cap-4" class="clip caption" data-start="6.1" data-duration="2.8">KHUSUS</div>
     <div id="textures-cap-5" class="clip sub" data-start="6.35" data-duration="2.55">air • cahaya • pori • ubin</div>
 
@@ -152,9 +152,19 @@
     // Basis waktu hf-seek TIDAK konsisten antar perintah CLI:
     // - `snapshot --at` dan `render` (root) memakai waktu GLOBAL root.
     // - `render -c <komposisi>` memakai waktu LOKAL komposisi (0..END).
-    // Deteksi dari seek pertama yang sampai setelah build: render lokal
-    // mulai dari t=0 (atau --start kecil); snapshot global mulai dari
-    // t>=START (slot komposisi di root). Sekali diputuskan, mode sticky.
+    // Deteksi dilakukan PER SEEK (bukan sticky dari seek pertama):
+    //   t >= START -> global (T = t - START); t < START -> lokal (T = t).
+    // Ini benar selama START > END (20 > 9): waktu lokal selalu 0..9,
+    // waktu global selalu 20..29 — kedua rentang tidak tumpang tindih.
+    // BUG LAMA (ditemukan saat perbaikan tekstur, 8 Des 2026): mode diputuskan
+    // STICKY dari seek pertama, dan renderAt(START) di akhir build() TIDAK
+    // PERNAH jalan karena guard `if (!built) return` (built baru true
+    // SESUDAH renderAt dipanggil). Akibatnya seek "priming" kecil (t=0)
+    // dari CLI snapshot mengunci mode ke "local", lalu semua seek global
+    // (21,5/24,5/27,5) dibaca sebagai waktu lokal -> shotAt selalu
+    // mengembalikan shot TERAKHIR (KHUSUS) — ketiga frame snapshot
+    // menampilkan bola KHUSUS padahal caption-nya FINISH/POLA/KHUSUS.
+    // Perbaikan: deteksi per seek + built=true SEBELUM renderAt(START).
     // BATAS: jangan render segmen yang mulai di lokal >= START (mis.
     // `-c textures --start 21`) — akan salah terdeteksi sebagai global.
     // Render penuh (mulai 0) dan snapshot (t>=START) selalu benar.
@@ -163,7 +173,6 @@
     // mount via closest() TIDAK bisa: CLI me-render tiap komposisi
     // terisolasi.
     const START = 20;
-    let timeMode = null; // "local" | "global" — diputuskan dari seek pertama
 
     let renderer, scene, camera, sunObj, rimObj;
     let shotStates = [];
@@ -184,8 +193,7 @@
 
     function renderAt(t) {
       if (!built) return;
-      if (timeMode === null) timeMode = (t >= START) ? "global" : "local";
-      const T = (timeMode === "global") ? t - START : t; // waktu lokal (0 = awal textures)
+      const T = (t >= START) ? t - START : t; // waktu lokal (0 = awal textures)
       const { s, tl, dur } = shotAt(SHOTS, T, END);
       const lookId = s.look ?? "day";
       if (lookId !== currentLook || s !== currentShot) applyLookFor(lookId, s);
@@ -230,12 +238,13 @@
       applyShotToCamera(camera, cameraFor(first.s, first.tl, first.dur, 0));
       applyLookFor(first.s.look ?? "day", first.s);
       await renderer.compileAsync(scene, camera);
+      built = true; // HARUS sebelum renderAt — kalau tidak, guard di
+      // renderAt membuat frame pertama tidak pernah ter-render.
       renderAt(START); // frame pertama = awal komposisi (lokal 0)
       try {
         const gl = renderer.getContext();
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       } catch (e) { /* abaikan */ }
-      built = true;
     }
 
     window.__hf.buildReady["hypermotion-textures"] = build().catch((err) => {

@@ -100,7 +100,7 @@ export const CAPTION_CLIPS = [
   { word: "KENTAL", start: 2.1, duration: 1.9, cls: "caption" },
   { word: "mengalir pelan \u2022 mengkilap \u2022 lengket", start: 2.35, duration: 1.65, cls: "sub" },
   { word: "KENYAL", start: 4.1, duration: 1.9, cls: "caption" },
-  { word: "membal \u2022 bergoyang \u2022 kembali ke bentuk", start: 4.35, duration: 1.65, cls: "sub" },
+  { word: "dicubit \u2022 ditekan \u2022 membal kembali", start: 4.35, duration: 1.65, cls: "sub" },
   { word: "GEMOY", start: 6.1, duration: 1.9, cls: "caption" },
-  { word: "bulat \u2022 empuk \u2022 lembut", start: 6.35, duration: 1.65, cls: "sub" },
+  { word: "cewek gemoy \u2022 pipi tembem \u2022 kenyal", start: 6.35, duration: 1.65, cls: "sub" },
 ];

@@ -300,10 +300,10 @@ Preset di `forms/presets.js` (`FORM_PRESETS`), builder di `forms/*.js`, pabrik d
 
 | Bentuk | Sifat material | Perilaku gerak | Cara dibuat |
 |---|---|---|---|
-| **CAIR** (air) | transparan, kilap rendah, biru | mengalir terus, riak menyebar, tetesan jatuh, percikan | genangan + tekstur riak yang digeser `flowSpeed`; aliran + tetesan jatuh + cincin riak |
-| **KENTAL** (pasta/sambal) | buram, SANGAT mengkilap, merah | mengalir PELAN, menahan bentuk, bisa ditarik/melar, menetes pelan | genangan elips pipih + tetesan tumbuh/meregang → lepas & jatuh pelan → mendarat & menyatu; benang lengket yang menipis lalu putus |
-| **KENYAL** (jelly) | tembus pandang, kilap sedang, pink | elastis, membal, squash-and-stretch | kubah + highlight basah; loop pantul (jatuh → pantul 1 → pantul 2 → tenang) + denyut squash + goyangan sekunder |
-| **GEMOY** (mochi) | matte/empuk, buram, pink muda | bulat menggemaskan, sedikit squishy | bola dipipihkan + kaki/tangan kecil + wajah geometris; lompatan lembut + squish saat mendarat + goyangan waddle |
+| **CAIR** (air) | bening, Fresnel, biru dalam | mengalir terus, mahkota percikan, jet naik-turun, cincin riak dari tengah | genangan LENSA + kolom bergelombang + inti terang tipis + mahkota 8 jari + jet Worthington + tetesan mikro di dekat mahkota |
+| **KENTAL** (pasta/sambal) | buram, SANGAT mengkilap, merah | mengalir PELAN, menahan bentuk, bisa ditarik/melar, menetes pelan | genangan menggembung (meniskus) + gundukan "plop" saat mendarat + tetesan tumbuh/meregang → lepas & jatuh pelan → mendarat & menyatu; benang lengket tebal yang menipis lalu putus |
+| **KENYAL** (jelly) | tembus pandang, kilap sedang, pink | elastis, membal, DICUBIT, DITEKAN, squash-and-stretch | 4 cara kenyal dalam 1 shot 2 dtk: jatuh-membal → dicubit (dent sisi) → ditekan (dent puncak + gepeng) → goyang sisa; dent via `forms/dent.js` (highlight "basah" v2 yang seperti stiker DIHAPUS) |
+| **GEMOY** (cewek gemoy) | matte/empuk, buram, pink muda | karakter gemuk chibi, kenyal lewat karakter | kepala BESAR + sanggul dua + pipi TEMBEM + tubuh bulat + gaun; dicubit di pipi (dent) → ditekan di perut (dent + gepeng) → hop + squash + goyang |
 
 ```js
 import { buildForm, withPreset, scaledPreset } from "./forms/index.js";
@@ -328,18 +328,21 @@ Sebuah material PBR dijelaskan oleh peta-peta (map), bukan satu gambar. Yang men
 **(1) FINISH — kekasaran/kilap (roughness + metalness).** Roughness 0–1: 0 = cermin
 (pantulan tajam, glossy), 1 = matte (cahaya menyebar, doff). Glossiness = kebalikan
 roughness. Metalness 0–1: 0 = non-logam (plastik, kayu, kain), 1 = logam (pantulan
-berwarna). **Roughness-lah yang paling menentukan apakah permukaan terasa
-halus/kasar/licin — bukan warnanya.**
+berwarna). Roughness mengatur KILAP (finish) — BUKAN kekasaran permukaan
+(koreksi Dayat 8 Des 2026, rescue 10 Des).
 
-**(2) POLA — tekstur permukaan (map).** Base color/albedo (warna + pola), normal map
-(detail halus: pori, goresan, serat — tanpa menambah geometri), height/displacement
-(kedalaman nyata), AO (bayangan kontak di celah), opacity, emissive.
+**(2) TEKSTUR — relief permukaan (naik-turun).** Height field prosedural →
+normal map + displacement map + roughness map (`textures/relief.js`).
+Base color/albedo (warna + pola), normal map (detail halus: pori, goresan,
+serat — tanpa menambah geometri), height/displacement (kedalaman nyata),
+AO (bayangan kontak di celah), opacity, emissive.
 
 > **Tekstur = ada naik-turun permukaan, bukan cuma pola warna.** Pola mozaik di atas bola
 > licin BUKAN tekstur — itu pola warna. Tekstur yang benar punya relief (bump/normal/
 > displacement) yang kelihatan: tonjolan menangkap bayangan, siluet tidak lagi bulat
 > sempurna, pantulan pecah. Verifikasi tekstur = render dengan cahaya samping (§4.4).
-> Pola saat ini hanya map warna (albedo); normal map/bump per pola masih backlog (§12).
+> Semua pola kini memakai relief nyata (`reliefMaterial`); panduan lengkap:
+> `textures/TEKSTUR.md`.
 
 **17 preset tekstur** (`textures/presets.js`, `textureMaterial(nama, warna, override)`):
 

@@ -13,6 +13,13 @@
 > + audit menyeluruh aset bawaan — §2.9/§2.10; + perbaikan peta Fase 4
 > oleh Dimas: koreksi contoh `smoothExpr`, `shockBig`, level
 > `smileWide`, dan pembersihan bahasa di §2.1–§2.3).
+> **Rescue 10 Des 2026 (Raka, disetujui Dayat):** pekerjaan 8 Des yang
+> hidup hanya di salinan kerja `projects/robmotion/hyperframes/` kini
+> masuk repo — forms v2/v3 (CAIR Fresnel, KENTAL v3, KENYAL v3 + dent,
+> GEMOY v3 chibi + dent), peta ekspresi universal + renderer kartun/hewan
+> + film exprmap, relief tekstur nyata + `TEKSTUR.md`, perbaikan
+> deteksi waktu komposisi (t>0 / per-seek). Lihat §2.1–§2.3, §2.6–§2.7
+> dan `README.md` §15.
 
 ---
 
@@ -26,29 +33,59 @@
 | Pakai ekspresi (senyum, kaget, marah, …) | `resolveExpr(nama)` | `expressions/presets.js` | `resolveExpr("confused")` → `{ face, overrides, hp, hy, lean, arms }` (siap tampil) |
 | Skala intensitas ekspresi (level 1–5) | `exprLevel(keluarga, level)` | `expressions/presets.js` | `exprLevel("surprise", 3)` → ekspresi siap tampil (= `resolveExpr("shockMed")`); `exprAtLevel` sendiri hanya mengembalikan nama |
 | Transisi ekspresi yang halus (tidak kaku) | `smoothExpr(T, seq, opts)` | `expressions/transitions.js` | `smoothExpr(T, [[0,"confused"],[0.7,"curious"]], { micro: [[0.35,"glance",0.3]] })` |
+| Replikasi ekspresi ke format lain (kartun/hewan, bukan Lego) | `universalOf(nama)` / `universalAtLevel` / `smoothUniversal` | `expressions/map.js` + `expressions/EXPRESSION_MAP.md` | `universalOf("rage")` → parameter universal (mata/alis/mulut/kepala) — bukan nama PNG; bukti: `films/exprmap.js` + `out/demo-exprmap.mp4` |
+| Kepala kartun / hewan dari peta yang sama | `buildCartoonHead()` / `buildAnimalHead()` | `expressions/renderers.js` | `buildCartoonHead().apply(universalOf("smileWide"))` → kepala tersenyum |
+| Lekukan lokal pada bola (dicubit/ditekan) | `dentEnvelope` / `applyDents` | `forms/dent.js` | Dipakai KENYAL v3 + GEMOY v3 (dent pipi/perut) — depresi Gaussian, deterministik |
+| Relief permukaan nyata (bukan pola warna) | `reliefMaterial(nama, opts)` / `reliefMaps` | `textures/relief.js` + `textures/TEKSTUR.md` | Height field → normal + displacement + roughness map; `textureSegments(nama)` = segmen bola ([96,64] pola kasar) |
 | Pakai tekstur (halus, kasar, licin, …) | `textureMaterial(nama)` | `textures/presets.js` | `textureMaterial("glossy")` → `THREE.Material` |
 | Ubah parameter tekstur (roughness, kilap, pola) | override params | `textures/presets.js` | `textureMaterial("kasar", null, { rep: [4, 4] })` |
 | Pakai wajah dari faces-pack (mata/mulut/decal) | `packFaceMaterial` / `preloadFacePack` | `engine/hypermotion.js` + `assets/faces-pack/` | Lihat §2.2 (daftar + peringatan bagian putih) |
 | Pakai efek (asap, glow, cahaya, debu, ledakan) | builder efek | `engine/hypermotion.js` | `buildSoftSmoke()`, `buildGlow()`, `buildLightShaft()`, `buildDustMotes()`, `buildBlast()` |
 | Render demo (video MP4) | `render -c <komposisi>` | `compositions/*.html` | Lihat §2.6 (perintah render + aturan waktu) |
-| Lihat semua demo yang sudah jadi | `out/demo-v*.mp4` | `out/` | `demo-v3.mp4` (Fase 3), `demo-v4.mp4` (forms), `demo-v5.mp4` (ekspresi), `demo-v6.mp4` (tekstur) |
+| Lihat semua demo yang sudah jadi | `out/demo-v*.mp4` | `out/` | `demo-v3.mp4` (Fase 3), `demo-v4.mp4` (forms), `demo-v5.mp4` (ekspresi), `demo-v6.mp4` (tekstur), `demo-v6b.mp4` (relief), `demo-v8.mp4` (forms v3), `demo-exprmap.mp4` (peta universal) |
 | Cari tahu kenapa render/snapshot salah | §2.6 (aturan waktu) + `README.md` §12.4 | — | `render -c` = waktu LOKAL; `snapshot`/`render` root = waktu GLOBAL |
 
 ---
 
 ## 2. Inventaris lengkap (dengan status)
 
-### 2.1 Forms — bentuk/material (Fase 4) — STATUS: JADI
+### 2.1 Forms — bentuk/material (Fase 4, revisi v2/v3 8 Des — rescue 10 Des) — STATUS: JADI
 
 Preset di `forms/presets.js`; builder di `forms/*.js`;
-pabrik di `forms/index.js` (`buildForm`). Demo: `demo-v4.mp4`.
+pabrik di `forms/index.js` (`buildForm`). Demo: `demo-v4.mp4` (v1/v2),
+`demo-v8.mp4` (v3 — bentuk yang sudah dikoreksi Dayat).
+
+**Revisi 8 Des 2026 (koreksi Dayat, diselamatkan dari salinan kerja):**
+- **CAIR v2/v3:** air BENING Fresnel (ShaderMaterial Schlick F0 0,25 ^3 —
+  tembus dari atas, memantulkan langit menyamping), kolom bergelombang +
+  inti terang tipis, genangan LENSA (bukan piringan), mahkota percikan +
+  jet Worthington + tetesan MIKRO di dekat mahkota. v1 (opacity 0,93,
+  silinder polos, 10 bola pekat) DITOLAK Dayat ("bola-bola apaan").
+- **KENTAL v3:** genangan lebih kecil + menggembung (meniskus), gundukan
+  "plop" saat tetes mendarat, benang lengket lebih tebal + jendela lebih
+  panjang, tetes lebih rendah (tidak kelihatan putus).
+- **KENYAL v3:** EMPAT cara kenyal dalam 1 shot 2 dtk — jatuh-membal,
+  DICUBIT (dent sisi), DITEKAN (dent puncak + gepeng), goyang sisa.
+  Dent via `forms/dent.js`. Highlight "basah" v2 (bola putih r 0,28,
+  terbaca lingkaran pink seperti stiker) DIHAPUS.
+- **GEMOY v3:** dibangun ulang jadi karakter chibi cewek gemoy (kepala
+  BESAR + sanggul dua + pipi TEMBEM + tubuh bulat + gaun) — v2 hanya bola
+  polos berwajah. Kenyal lewat karakter: dicubit di pipi, ditekan di
+  perut (dent), hop + squash + goyang.
 
 | Preset | Nama | Sifat kunci | Parameter kunci | File builder |
 |---|---|---|---|---|
-| `liquid` | CAIR (air) | transparan, mengalir, riak, tetesan | `color, opacity, roughness, flowSpeed, ripple, poolRadius, poolY, streamTop, streamWidth, dropletCount, dropletSize, splash, scale` | `forms/liquid.js` |
-| `viscous` | KENTAL (pasta/sambal) | mengalir pelan, glossy, lengket, menahan bentuk | `color, opacity, roughness, flowSpeed, thickness, stretch, dripRate, dripTop, poolRadius, poolY, scale` | `forms/viscous.js` |
-| `jelly` | KENYAL (jelly) | elastis, membal, squash-and-stretch | `color, opacity, roughness, bounce, wobble, squash, dropHeight, radius, scale` | `forms/jelly.js` |
-| `gemoy` | GEMOY (mochi) | bulat, empuk, matte, squishy | `color, opacity, roughness, squish, hop, waddle, size, cheek, scale` | `forms/gemoy.js` |
+| `liquid` | CAIR (air) | bening Fresnel, mengalir, mahkota percikan, genangan lensa | `color, skyColor, opacity, roughness, flowSpeed, ripple, poolRadius, poolDome, poolY, streamTop, streamWidth, coreAlpha, crownSpikes, crownHeight, crownRadius, microDropCount, microDropSize, splash, scale` | `forms/liquid.js` |
+| `viscous` | KENTAL (pasta/sambal) | mengalir pelan, glossy, lengket, menahan bentuk, gundukan plop | `color, opacity, roughness, flowSpeed, thickness, stretch, dripRate, dripTop, poolRadius, poolDome, moundRadius, threadWidth, threadFrom, threadTo, poolY, scale` | `forms/viscous.js` |
+| `jelly` | KENYAL (jelly) | elastis, membal, dicubit, ditekan, squash-and-stretch | `color, opacity, roughness, bounce, wobble, squash, pinchDepth, pressDepth, dropHeight, radius, scale` | `forms/jelly.js` + `forms/dent.js` |
+| `gemoy` | GEMOY (cewek gemoy) | karakter gemuk chibi, matte, kenyal lewat karakter | `color, hairColor, dressColor, opacity, roughness, squish, hop, waddle, pinchDepth, pressDepth, size, cheek, scale` | `forms/gemoy.js` + `forms/dent.js` |
+
+**Lekukan lokal — `forms/dent.js`:** `dentEnvelope(t, t0, t1)` (naik–
+tahan–kembali) + `applyDents(geo, base, dents)` (depresi Gaussian di
+sekitar satu arah, depth dijepit supaya permukaan tidak terbalik).
+Semua gerak murni fungsi `t` (deterministik, seek-based), seperti
+builder bentuk lainnya. Geometri yang di-dent HARUS segar (`new`,
+bukan `sphere()` cache engine — vertex-nya diubah tiap frame).
 
 Cara pakai: `buildForm("liquid")` (default) atau
 `buildForm("viscous", { color: 0x8b0000, flowSpeed: 0.15 })` (override).
@@ -137,6 +174,18 @@ paruh kedua ekspresi baru); (2) pose `hp`/`hy`/`lean` di-lerp dengan
 `cheek`, `wink`) + gerak sekunder (kepala miring/condong, pose lengan).
 Detail: `README.md` §13.3; aturan skill: `motion_short` R12.
 
+**Peta ekspresi universal — format-agnostik (rescue 10 Des 2026, kerja
+8 Des, terbukti di `demo-exprmap.mp4`):** preset di `presets.js`
+TERIKAT ke faces-pack PNG (mata/bibir/decal + avatar balok) — tidak
+bisa dipakai langsung untuk karakter lain. `expressions/map.js`
+mendefinisikan TIAP ekspresi (30 ekspresi, level 1–5) dalam parameter
+wajah UNIVERSAL — angka & bentuk, bukan nama file PNG — supaya renderer
+format apa pun bisa menerjemahkannya. Satu peta, banyak wujud.
+- `universalOf("rage")` → spesifikasi abstrak; `universalAtLevel("surprise", 2.5)` → antar-level; `smoothUniversal(T, seq, opts)` → seperti `smoothExpr` tapi di ruang parameter universal (kedip menutupi pergantian + lerp easeInOut + micro). Modul murni data + matematika; pemetaan balik ke Lego (PNG mana) TIDAK ada di sini — itu urusan renderer Lego (`presets.js` + `resolveExpr`).
+- **Bukti peta bisa dipakai — `expressions/renderers.js`:** dua kepala geometris sederhana digerakkan SATU spesifikasi universal yang sama, tanpa PNG faces-pack: `buildCartoonHead()` (kartun halus non-Lego: kepala bola mulus, mata oval, alis busur) dan `buildAnimalHead()` (hewan bicara/kucing: kepala + moncong + telinga — TIDAK PUNYA ALIS, kanal alis diganti TELINGA). Tiap builder mengembalikan `{ group, apply(spec) }`.
+- **Film bukti — `films/exprmap.js` (6 dtk, tanpa VO) + `compositions/exprmap.html`:** shot 1 kartun (senang → kaget → marah), shot 2 hewan (TIGA ekspresi YANG SAMA dari peta yang sama). Kalau ekspresinya terbaca di kedua kepala, peta terbukti bisa direplikasi ke format lain. Demo: `out/demo-exprmap.mp4`.
+- Dokumen lengkap (skema parameter, pemetaan kanal, daftar 30 ekspresi): `expressions/EXPRESSION_MAP.md`. Re-export: `expressions/index.js`.
+
 ### 2.3 Tekstur (Fase 4) — STATUS: JADI
 
 **Sistem material (di `engine/hypermotion.js`, dipakai semua preset di
@@ -154,6 +203,25 @@ bawah):**
 (`TEXTURE_PRESETS`); re-export di `textures/index.js`.
 Demo: `demo-v6.mp4` (bola yang sama, tekstur berbeda — 3 shot × 4 bola).
 
+**Koreksi relief (Dayat, demo-v6, 8 Des 2026 — rescue 10 Des):** pola
+WARNA saja BUKAN tekstur ("itu cuma pola mozaik... tekstur itu ada naik
+turun permukaan"). Sejak perbaikan ini, SEMUA pola memakai RELIEF NYATA
+(`textures/relief.js`): medan ketinggian prosedural (deterministik +
+seeded, tileable di sumbu U, diredam ke netral di kutub) → normal map
+(Sobel) + displacement map (geometri sungguhan, siluet ikut
+bergelombang) + roughness map. Klaim lama "Roughness-lah yang paling
+menentukan apakah permukaan terasa halus/kasar" DICABUT: roughness hanya
+mengatur KILAP (finish); yang membuat permukaan terbaca KASAR adalah
+RELIEF (naik-turun). Dua sumbu yang benar: (1) FINISH = kekilapan
+(roughness/metalness); (2) TEKSTUR = relief permukaan. Detail lengkap +
+ciri/syarat/cara verifikasi: `textures/TEKSTUR.md` (patokan bikin aset).
+`reliefMaterial(nama, opts)` / `reliefMaps(nama, seed)` — re-export di
+`textures/index.js`; `textureSegments(nama)` = segmen geometri bola
+([96,64] pola kasar supaya displacement terbaca, [48,32] finish/special).
+Film tekstur kini memutar tiap bola pelan (0,25 rad/dtk) + cahaya RAKING
+(matahari rendah) supaya relief tertangkap cahaya — tanpa itu relief
+hampir tidak terlihat. Demo relief: `out/demo-v6b.mp4`.
+
 | Preset | Jenis | Material engine | Parameter kunci |
 |---|---|---|---|
 | `halus` | finish | `plastic`, roughness 0.5 | `roughness` |
@@ -162,15 +230,15 @@ Demo: `demo-v6.mp4` (bola yang sama, tekstur berbeda — 3 shot × 4 bola).
 | `licin` | finish | `plastic`, roughness 0.25 | `roughness` |
 | `licinMengkilap` | finish | `metal`, roughness 0.12 | `roughness` |
 | `logam` | finish | `metal`, roughness 0.32 | `roughness` |
-| `kasar` | pattern | `textured("cobble")`, roughness 0.85 | `rep, tint, roughness` |
-| `berpori` | pattern | `textured("stone")`, roughness 0.85 | `rep, tint, roughness` |
-| `berbutir` | pattern | `textured("sand")`, roughness 0.85 | `rep, tint, roughness` |
-| `berserat` | pattern | `textured("planks")`, roughness 0.85 | `rep, tint, roughness` |
-| `berbulu` | pattern | `textured("grass")`, roughness 0.9 | `rep, tint, roughness` |
-| `genteng` | pattern | `textured("roof")`, roughness 0.85 | `rep, tint, roughness` |
-| `plester` | pattern | `textured("plaster")`, roughness 0.9 | `rep, tint, roughness` |
-| `ubin` | pattern | `textured("tiles")`, roughness 0.7 | `rep, tint, roughness` |
-| `karpet` | pattern | `textured("carpet")`, roughness 0.95 | `rep, tint, roughness` |
+| `kasar` | pattern + relief | `reliefMaterial("cobble")`, disp 0.14, normal 1.8 | `rep, tint, roughness, disp, normal, seed, seg [96,64]` |
+| `berpori` | pattern + relief | `reliefMaterial("stone")`, disp 0.07, normal 2.0 | `rep, tint, roughness, disp, normal, seed, seg [96,64]` |
+| `berbutir` | pattern + relief | `reliefMaterial("sand")`, disp 0.035, normal 1.8 | `rep, tint, roughness, disp, normal, seed, seg [96,64]` |
+| `berserat` | pattern + relief | `reliefMaterial("planks")`, disp 0.07, normal 2.0 | `rep, tint, roughness, disp, normal, seed, seg [96,64]` |
+| `berbulu` | pattern + relief | `reliefMaterial("grass")`, disp 0.045, normal 1.8 | `rep, tint, roughness, disp, normal, seed, seg [96,64]` |
+| `genteng` | pattern + relief | `reliefMaterial("roof")`, disp 0.09, normal 1.8 | `rep, tint, roughness, disp, normal, seed, seg [96,64]` |
+| `plester` | pattern + relief | `reliefMaterial("plaster")`, disp 0.02, normal 1.2 | `rep, tint, roughness, disp, normal, seed, seg [64,48]` |
+| `ubin` | pattern + relief | `reliefMaterial("tiles")`, disp 0.06, normal 2.0 | `rep, tint, roughness, disp, normal, seed, seg [96,64]` |
+| `karpet` | pattern + relief | `reliefMaterial("carpet")`, disp 0.04, normal 1.8 | `rep, tint, roughness, disp, normal, seed, seg [96,64]` |
 | `basah` | special | `water()`, roughness 0.12 | `color, rep` (+ `setWaterTime(t)`) |
 | `bercahaya` | special | `glow()`, intensity 2 | `intensity` |
 
@@ -184,8 +252,11 @@ override `{ color: "#..." }`. Untuk `basah`, panggil `setWaterTime(T)` di
 `update` supaya riak bergerak.
 Riset taksonomi (PBR): dua sumbu — (1) FINISH = roughness (0 = cermin/
 glossy, 1 = matte; glossiness = kebalikan roughness) + metalness (0 =
-non-logam, 1 = logam); (2) POLA = map (warna + pola + detail halus).
-Detail: `README.md` §14.
+non-logam, 1 = logam); (2) TEKSTUR = relief permukaan (naik-turun:
+acak/noise atau pattern; diwujudkan via height field → normal/
+displacement/roughness map — lihat `textures/relief.js` +
+`textures/TEKSTUR.md`).
+Detail: `README.md` §14 + §15.
 
 **Varian (bukan preset terpisah — pakai preset yang ada + override):**
 - `kering` (dry) = `matte` atau `plester` (roughness 0,9–0,95, tanpa kilap).
@@ -247,20 +318,28 @@ yang sudah di-export.
 | Film | Komposisi | Durasi | Isi | Demo |
 |---|---|---|---|---|
 | `films/demo.js` | `compositions/demo.html` | 6 dtk | Demo asli HyperMotion (Fase 1–3) | `out/demo-v3.mp4` |
-| `films/forms.js` | `compositions/forms.html` | 8 dtk | 4 bentuk (CAIR/KENTAL/KENYAL/GEMOY) | `out/demo-v4.mp4` |
+| `films/forms.js` | `compositions/forms.html` | 8 dtk | 4 bentuk v3 (CAIR/KENTAL/KENYAL/GEMOY) | `out/demo-v8.mp4` |
 | `films/expressions.js` | `compositions/expressions.html` | 6 dtk | 3 shot ekspresi + transisi halus | `out/demo-v5.mp4` |
-| `films/textures.js` | `compositions/textures.html` | 9 dtk | 12 tekstur (3 shot × 4 bola) | `out/demo-v6.mp4` |
-| — (showreel) | `index.html` | 29 dtk | demo 0–6 + forms 6–14 + expressions 14–20 + textures 20–29 | — (render root, lalu potong bila perlu) |
+| `films/textures.js` | `compositions/textures.html` | 9 dtk | 12 tekstur relief (3 shot × 4 bola) | `out/demo-v6b.mp4` |
+| `films/exprmap.js` | `compositions/exprmap.html` | 6 dtk | Peta ekspresi universal: kepala kartun + kepala hewan, ekspresi sama | `out/demo-exprmap.mp4` |
+| — (showreel) | `index.html` | 35 dtk | demo 0–6 + forms 6–14 + expressions 14–20 + textures 20–29 + exprmap 29–35 | — (render root, lalu potong bila perlu) |
 
-**Aturan waktu (PENTING — sumber bug Fase 4):**
+**Aturan waktu (PENTING — sumber bug Fase 4, diperbaiki 8 Des, rescue 10 Des):**
 - `render -c <komposisi>` memakai waktu **LOKAL** komposisi (0..END).
 - `snapshot --at` dan `render` (root) memakai waktu **GLOBAL** root.
-- Tiap komposisi mendeteksi basis waktu dari seek pertama (`timeMode`):
-  seek pertama `t >= START` → global (kurangi START); `t < START` →
-  lokal (pakai `t` apa adanya). Sekali diputuskan, mode sticky.
+- Tiap komposisi mendeteksi basis waktu dari seek pertama (`timeMode`).
+  Perbaikan 8 Des (dulu sticky dari seek PERTAMA, termasuk priming
+  `t=0`): seek `t=0` TIDAK memutuskan mode — itu seek priming framework
+  (`renderAt(0)` di load); keputusan diambil dari seek pertama dengan
+  `t > 0` (`t >= START` → global, kurangi START; `t < START` → lokal).
+  Kalau `t=0` yang memutuskan, snapshot global salah terkunci "lokal"
+  dan semua frame jadi shot terakhir. `textures.html` lebih jauh lagi:
+  deteksi dilakukan PER SEEK (bukan sticky) + `built=true` SEBELUM
+  `renderAt(START)` (dulu guard `if (!built) return` membuat
+  `renderAt(START)` di akhir `build()` tidak pernah jalan).
 - `START` hardcode per komposisi: forms `6`, expressions `14`,
-  textures `20`. **Kalau urutan showreel di `index.html` berubah,
-  `START` HARUS diperbarui mengikuti `data-start` baru.**
+  textures `20`, exprmap `29`. **Kalau urutan showreel di `index.html`
+  berubah, `START` HARUS diperbarui mengikuti `data-start` baru.**
 - BATAS: jangan render segmen yang mulai di lokal >= START
   (mis. `-c forms --start 7`) — akan salah terdeteksi sebagai global.
   Render penuh (mulai 0) dan snapshot (t>=START) selalu benar.
@@ -273,9 +352,12 @@ yang sudah di-export.
 | `out/demo-draft.mp4` | 6 dtk | Fase 1 (dasar) | Tanpa post-processing (bloom/DOF/grade) |
 | `out/demo-v2.mp4` | 6 dtk | Fase 2 (efek non-padat) | Asap/glow/light shaft/debu/blast |
 | `out/demo-v3.mp4` | 6 dtk | Fase 3 (ekspresi) | faces-pack, blink, mulut bicara |
-| `out/demo-v4.mp4` | 8 dtk | Fase 4 — forms | 4 bentuk, preset default |
+| `out/demo-v4.mp4` | 8 dtk | Fase 4 — forms | 4 bentuk, preset default (v1/v2 — versi sebelum koreksi Dayat) |
 | `out/demo-v5.mp4` | 6 dtk | Fase 4 — ekspresi | 17 preset baru + transisi halus |
-| `out/demo-v6.mp4` | 9 dtk | Fase 4 — tekstur | 12 tekstur, bola yang sama |
+| `out/demo-v6.mp4` | 9 dtk | Fase 4 — tekstur | 12 tekstur, bola yang sama (pola WARNA saja — sebelum koreksi relief) |
+| `out/demo-v6b.mp4` | 9 dtk | Fase 4 — tekstur relief | 12 tekstur dengan relief nyata (normal + displacement + roughness) — koreksi Dayat demo-v6 |
+| `out/demo-v8.mp4` | 8 dtk | Fase 4 — forms v3 | 4 bentuk setelah koreksi Dayat (CAIR Fresnel, KENTAL v3, KENYAL v3 dicubit/ditekan, GEMOY v3 chibi) |
+| `out/demo-exprmap.mp4` | 6 dtk | Peta ekspresi universal | Kepala kartun + kepala hewan, 3 ekspresi sama dari satu peta |
 
 JANGAN ubah `demo-v3.mp4` atau file Fase 1–3 (hanya tambah, jangan rombak).
 `index.html` adalah satu-satunya pengecualian (ditulis ulang jadi showreel
@@ -294,7 +376,7 @@ karena lint melarang beberapa root).
 | Blink Army di stills | BELUM | Kedip Army tidak terlihat di stills (hanya di video). |
 | Render cepat (software GPU) | BELUM | ~1.75 menit per detik video (software GL). Iterasi via snapshot dulu. |
 | Ekspresi: malu, takut murni, jijik, bangga lebih, sedih lebih dalam, campuran (senyum sambil sedih) | BELUM | Keluarga level baru mudah ditambah (ikuti pola `EXPR_LEVELS`). |
-| Tekstur: normal map / bump untuk pola | BELUM | Pola saat ini hanya map warna (albedo); detail halus (pori/goresan) via normal map belum ada. |
+| Tekstur: relief untuk preset `basah`/`bercahaya` (special) | BELUM | Relief baru untuk 9 pola; `basah` (air) + `bercahaya` (glow) masih tanpa relief. |
 | Simulasi fisika (cair/kental/kenyal) | BELUM | Forms saat ini siklus skrip (stylized), bukan simulasi fisika nyata. |
 
 ### 2.9 Aset bawaan proyek sumber (SUMBER, bukan bagian repo ini)
