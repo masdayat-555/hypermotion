@@ -212,6 +212,15 @@ komposisi, dokumentasi) dilisensikan di bawah **MIT License** (lihat `LICENSE`).
   (teks lisensi di `assets/fonts/`).
 - **Narrow Animation Face Pack** — "made for the owner by a friend
   (used with permission)" (kredit di `assets/faces-pack/pack.json`).
+- **Asal — RobMotion** (Ridwan Tamami, github.com/oneraid/robmotion):
+  HyperMotion dikonversi dari satu-satunya commit upstream `4db47f7`
+  (29 Nov 2026, "feat: initial release of RobMotion 3D blocky avatar
+  animation engine"); konversi pertama commit `faa1ab5` (8 Des 2026).
+  Yang di-port: mesin (Remotion + R3F → Three.js imperatif), faces-pack
+  (byte-identik), font, panduan gaya. Yang sengaja tidak di-port: template
+  Remotion (diganti HyperFrames — lihat §4) dan film Konstantinopel
+  (lihat §7 butir 5). Cek upstream 10 Des 2026: tidak ada commit baru
+  sejak `4db47f7`.
 
 ## 10. Fase 2 — efek non-padat & arah cahaya (8 Des 2026)
 

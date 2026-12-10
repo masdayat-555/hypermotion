@@ -575,6 +575,12 @@ mengembalikan `{ group, update(t) }`.
 - **Narrow Animation Face Pack** (`assets/faces-pack/`, 182 file): kredit di
   `assets/faces-pack/pack.json` — "made for the owner by a friend (used with
   permission)".
+- **Sumber konversi — RobMotion** (Ridwan Tamami,
+  github.com/oneraid/robmotion): HyperMotion dikonversi dari satu-satunya
+  commit upstream `4db47f7` (29 Nov 2026); konversi pertama `faa1ab5`
+  (8 Des 2026). Cek upstream 10 Des 2026: tidak ada commit baru — tidak ada
+  perubahan upstream yang belum diadopsi. Yang sengaja tidak di-port:
+  template Remotion (diganti HyperFrames) dan film Konstantinopel (lihat §12).
 
 > **PERINGATAN — status faces-pack belum beres untuk redistribusi publik:** izin
 > faces-pack adalah izin **personal** ("used with permission"), bukan lisensi publik
